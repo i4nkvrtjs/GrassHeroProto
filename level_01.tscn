@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://vrdjtj2mdqgf"]
+[gd_scene load_steps=13 format=3 uid="uid://d2dltmxvg6ali"]
 
 [ext_resource type="Script" uid="uid://ingyjgi3gu8a" path="res://terrain.gd" id="1_terrain"]
 [ext_resource type="Texture2D" uid="uid://btetab0evpjk4" path="res://level_01_heightmap.png" id="2_heightmap"]
@@ -10,7 +10,7 @@
 [ext_resource type="Resource" path="res://dialogue_house2.tres" id="8_d2"]
 [ext_resource type="Resource" path="res://dialogue_house3.tres" id="9_d3"]
 [ext_resource type="Script" uid="uid://d0es1i6hah22w" path="res://forest_spawner.gd" id="10_forest"]
-[ext_resource type="PackedScene" uid="uid://di7b2xcand11f" path="res://tree.tscn" id="11_tree"]
+[ext_resource type="PackedScene" uid="uid://qmp3rvnuauso" path="res://tree_big.tscn" id="11_e3hfu"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
 render_priority = 0
@@ -59,4 +59,5 @@ dialogue = ExtResource("9_d3")
 
 [node name="Forest" type="Node3D" parent="."]
 script = ExtResource("10_forest")
-tree_scene = ExtResource("11_tree")
+tree_scene = ExtResource("11_e3hfu")
+min_spacing = 1.0

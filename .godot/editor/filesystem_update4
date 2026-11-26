@@ -1,3 +1,10 @@
 res://main.tscn
 res://player_stats.tres
 res://level_01.tscn
+res://camp.tscn
+res://campfire.tscn
+res://cuttable_tree.gd
+res://forest_spawner.gd
+res://player.gd
+res://player_stats.gd
+res://tree_big.tscn

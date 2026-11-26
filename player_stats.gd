@@ -15,6 +15,8 @@ extends Resource
 @export var attack_reach := 0.73
 ## Multiplicador de velocidad de la animación de ataque.
 @export var attack_speed := 1.0
+## Daño por golpe. Un árbol tiene "vida" (max_health): con daño 1 un árbol de 3 golpes necesita 3; con 3 o más, uno solo.
+@export var attack_damage := 1.0
 
 @export_group("Ataque especial")
 ## Mantener apretado el ataque este tiempo (segundos) dispara el ataque especial en cono.
@@ -24,6 +26,8 @@ extends Resource
 ## Largo del cono en metros y apertura total en grados. El haz visual tiene este mismo tamaño.
 @export var special_range := 2.6
 @export var special_angle := 100.0
+## El ataque especial pega con attack_damage multiplicado por esto.
+@export var special_damage_multiplier := 2.0
 
 @export_group("Movimiento")
 @export var move_speed := 4.6

@@ -1,13 +1,16 @@
 extends CharacterBody3D
-## Jugador. Modelo, espada, estela, haz especial y animación de ataque viven en player.tscn.
-## Para cambiar el modelo: reemplazá el contenido del nodo Visual/Model (dejá Visual, SwordPivot y SpecialBeam).
+## Jugador. Modelo, espada, estela, haces y animación de ataque viven en player.tscn.
+## Para cambiar el modelo: reemplazá el contenido del nodo Visual/Model (dejá Visual, SwordPivot,
+## SpecialBeam y ChargePreview).
 ##
 ## Todos los números de combate vienen de Game.stats (base en player_stats.tres):
-## stamina, alcance de la espada, velocidad de ataque, movimiento y ataque especial.
+## stamina, alcance y daño de la espada, velocidad de ataque, movimiento y ataque especial.
 ##
 ## ATAQUE NORMAL: tocar el botón. La zona de golpe es lo que barre la hoja (coincide con la estela).
-## ATAQUE ESPECIAL: mantener el botón special_hold_time segundos. Corta todo lo que esté dentro
-## de un cono hacia adelante (special_range / special_angle) y cuesta special_cost de stamina.
+## ATAQUE ESPECIAL: mantener el botón special_hold_time segundos (se muestra el cono que se va
+## llenando y la espada crece; cuando está listo parpadea). Se ejecuta AL SOLTAR el botón: corta lo que
+## esté dentro del cono (special_range / special_angle) y cuesta special_cost de stamina.
+## Si se suelta antes de tiempo (o sin stamina para el especial), sale el ataque normal.
 
 signal hit_landed(count: int)
 
@@ -43,7 +46,7 @@ var _blade_base := 0.11             # dónde empieza la hoja (se lee de la escen
 var _blade_mesh_len := 0.0
 var _charging := false
 var _charge_time := 0.0
-var _special_blocked := false
+var _hit_ids: Dictionary = {}       # árboles ya golpeados en este tajo (un golpe por árbol por tajo)
 var _query := PhysicsShapeQueryParameters3D.new()
 var _query_shape := CylinderShape3D.new()
 
@@ -53,6 +56,7 @@ var _query_shape := CylinderShape3D.new()
 @onready var blade: MeshInstance3D = $Visual/SwordPivot/Blade
 @onready var trail_tip: Node3D = $Visual/SwordPivot/TrailTip
 @onready var special_beam: MeshInstance3D = $Visual/SpecialBeam
+@onready var charge_preview: MeshInstance3D = $Visual/ChargePreview
 
 
 func _ready() -> void:
@@ -75,7 +79,7 @@ func _ready() -> void:
 	anim.animation_finished.connect(_on_animation_finished)
 
 
-# Aplica alcance, velocidad de ataque y haz especial. Se vuelve a llamar cuando se compra una mejora.
+# Aplica alcance, velocidad de ataque y haces. Se vuelve a llamar cuando se compra una mejora.
 func _apply_stats() -> void:
 	var atk_speed: float = Game.stats.attack_speed
 	var stat_reach: float = Game.stats.attack_reach
@@ -96,7 +100,8 @@ func _apply_blade() -> void:
 	blade.position.z = -(_blade_base + blade_len * 0.5)
 
 
-# Haz del ataque especial: un abanico del tamaño exacto del cono (largo y apertura de las stats).
+# Abanico del tamaño exacto del cono (largo y apertura de las stats). Lo usan el haz del ataque
+# y la vista previa de la carga.
 func _build_special_mesh() -> void:
 	var range_m: float = Game.stats.special_range
 	var angle := deg_to_rad(float(Game.stats.special_angle))
@@ -122,10 +127,11 @@ func _build_special_mesh() -> void:
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	special_beam.mesh = m
+	charge_preview.mesh = m
 
 
 # ---------------------------------------------------------------- entrada de ataque
-# Se lee por polling: tocar = ataque normal; mantener = ataque especial.
+# Se lee por polling: tocar = ataque normal; mantener y soltar = ataque especial.
 func _update_attack_input(delta: float) -> void:
 	if not controls_enabled or not can_attack or attacking:
 		_cancel_charge()
@@ -140,30 +146,46 @@ func _update_attack_input(delta: float) -> void:
 	if Input.is_action_just_pressed("attack"):
 		_charging = true
 		_charge_time = 0.0
-		_special_blocked = false
 	if not _charging:
 		return
 
+	var hold: float = maxf(float(Game.stats.special_hold_time), 0.01)
+	var cost: float = Game.stats.special_cost
 	if Input.is_action_pressed("attack"):
 		_charge_time += delta
-		var hold: float = Game.stats.special_hold_time
-		var cost: float = Game.stats.special_cost
-		sword_extension = clampf(_charge_time / maxf(hold, 0.01), 0.0, 1.0) * 0.6   # la espada "carga" creciendo
-		if _charge_time >= hold and not _special_blocked:
-			if Game.has_stamina(cost):
-				_charging = false
-				_start_special()
-			else:
-				_special_blocked = true   # sin stamina para el especial: al soltar sale el normal
+		_show_charge(clampf(_charge_time / hold, 0.0, 1.0), _charge_time >= hold, Game.has_stamina(cost))
 	else:
-		_charging = false
-		sword_extension = 0.0
-		_start_attack()
+		# soltó el botón: si estaba cargado y alcanza la stamina, especial; si no, ataque normal
+		var charged := _charge_time >= hold
+		_cancel_charge()
+		if charged and Game.has_stamina(cost):
+			_start_special()
+		else:
+			_start_attack()
+
+
+# Indicación de carga: el cono previo crece con la carga y la espada se alarga.
+# Listo = parpadea dorado; cargado pero sin stamina = rojo.
+func _show_charge(progress: float, ready: bool, affordable: bool) -> void:
+	charge_preview.visible = true
+	var s := lerpf(0.2, 1.0, progress)
+	charge_preview.scale = Vector3(s, 1.0, s)
+	sword_extension = progress * 0.6
+	var mat := charge_preview.material_override as StandardMaterial3D
+	if mat == null:
+		return
+	if not ready:
+		mat.albedo_color = Color(1.0, 1.0, 1.0, 0.2 + 0.25 * progress)
+	elif affordable:
+		mat.albedo_color = Color(1.0, 0.9, 0.4, 0.55 + 0.3 * sin(Time.get_ticks_msec() * 0.02))
+	else:
+		mat.albedo_color = Color(1.0, 0.3, 0.3, 0.5)
 
 
 func _cancel_charge() -> void:
-	if _charging:
+	if _charging or charge_preview.visible:
 		_charging = false
+		charge_preview.visible = false
 		sword_extension = 0.0
 
 
@@ -197,6 +219,14 @@ func _out_of_stamina() -> void:
 	Game.go_to_camp()
 
 
+# Aplica un golpe a un árbol. Los árboles de varios golpes usan hit(); los demás, cut().
+func _hit_target(t: Node3D, dir: Vector3, damage: float) -> void:
+	if t.has_method("hit"):
+		t.hit(dir, damage)
+	else:
+		t.cut(dir)
+
+
 # ---------------------------------------------------------------- ataque especial
 func _start_special() -> void:
 	var cost: float = Game.stats.special_cost
@@ -226,10 +256,11 @@ func _end_special() -> void:
 	_check_out_of_stamina()
 
 
-# Corta todo lo que está dentro del cono (mismo tamaño que el haz visual).
+# Pega a todo lo que está dentro del cono (mismo tamaño que el haz visual).
 func _hit_cone() -> void:
 	var range_m: float = Game.stats.special_range
 	var half := deg_to_rad(float(Game.stats.special_angle)) * 0.5
+	var damage := float(Game.stats.attack_damage) * float(Game.stats.special_damage_multiplier)
 	var fwd := -visual.global_transform.basis.z
 	fwd.y = 0.0
 	fwd = fwd.normalized()
@@ -240,7 +271,7 @@ func _hit_cone() -> void:
 	var count := 0
 	for h in get_world_3d().direct_space_state.intersect_shape(_query, 128):
 		var t := h["collider"] as Node3D
-		if t == null or not t.has_method("cut"):
+		if t == null or not (t.has_method("hit") or t.has_method("cut")):
 			continue
 		var d := t.global_position - origin
 		d.y = 0.0
@@ -254,7 +285,7 @@ func _hit_cone() -> void:
 			var margin := asin(clampf(hit_tolerance / dist, 0.0, 1.0))
 			if acos(clampf(fwd.dot(dir), -1.0, 1.0)) > half + margin:
 				continue
-		t.cut(dir)
+		_hit_target(t, dir, damage)
 		count += 1
 	if count > 0:
 		hit_landed.emit(count)
@@ -266,6 +297,7 @@ func _hit_cone() -> void:
 func _begin_slash() -> void:
 	slashing = true
 	_prev_swing = sword_pivot.rotation.y
+	_hit_ids.clear()
 
 
 func _end_slash() -> void:
@@ -273,7 +305,7 @@ func _end_slash() -> void:
 	slashing = false
 
 
-# Corta los árboles que la hoja barrió desde el chequeo anterior hasta ahora.
+# Golpea los árboles que la hoja barrió desde el chequeo anterior hasta ahora (una vez por árbol y tajo).
 func _check_slash() -> void:
 	var cur := sword_pivot.rotation.y
 	var lo := minf(_prev_swing, cur)
@@ -282,6 +314,7 @@ func _check_slash() -> void:
 
 	var reach := trail_tip.position.length()
 	var to_local := visual.global_transform.affine_inverse()
+	var damage: float = Game.stats.attack_damage
 	var count := 0
 
 	# solo los árboles dentro del cilindro del alcance (la física filtra, aunque haya miles)
@@ -291,7 +324,9 @@ func _check_slash() -> void:
 
 	for h in hits:
 		var t := h["collider"] as Node3D
-		if t == null or not t.has_method("cut"):
+		if t == null or not (t.has_method("hit") or t.has_method("cut")):
+			continue
+		if _hit_ids.has(t.get_instance_id()):
 			continue
 		# posición del árbol respecto del pivote de la espada (en el espacio del modelo)
 		var v := to_local * t.global_position - sword_pivot.position
@@ -310,7 +345,8 @@ func _check_slash() -> void:
 		var d := t.global_position - global_position
 		d.y = 0.0
 		var dir: Vector3 = d.normalized() if d.length() > 0.001 else -visual.global_transform.basis.z
-		t.cut(dir)
+		_hit_ids[t.get_instance_id()] = true
+		_hit_target(t, dir, damage)
 		count += 1
 
 	if count > 0:

@@ -1,13 +1,43 @@
 extends StaticBody3D
-## Árbol cortable. La forma vive en tree.tscn (editá meshes, materiales y tamaños ahí).
-## Al cortarlo: se muestran las caras de corte, las dos mitades (Lower / Upper) caen,
-## esperan wait_time segundos en el suelo y se achican hasta desaparecer.
+## Árbol cortable. La forma vive en la escena (tree.tscn, tree_big.tscn...); este script es el mismo para todos.
+##
+## ESTRUCTURA PARA DISEÑAR TUS PROPIOS ÁRBOLES (duplicá tree_big.tscn y cambiá las mallas):
+##   Tree (StaticBody3D, este script, grupo "cuttable", collision layer 1 + 2)
+##   ├ CollisionShape3D       el tronco: choca con el jugador y es lo que toca la espada
+##   └ Model                  se escala y rota al azar al crearse
+##       ├ Lower              mitad de abajo (tocón): cae al cortar
+##       │   └ CutFace        (opcional) cara de corte, oculta hasta cortar
+##       └ Upper              mitad de arriba: cae al cortar. Su origen es la altura del corte
+##           ├ CutFace        (opcional)
+##           └ Parts          (opcional) cada hijo es una parte que se desprende con los golpes
+##
+## GOLPES: el árbol tiene "max_health". Cada golpe resta el daño de la espada (Game.stats.attack_damage).
+## Las partes de "Parts" se desprenden repartidas a medida que baja la vida, en el orden de los hijos;
+## cuando llega a 0 se corta y las partes que queden caen junto con la mitad de arriba.
 
+@export_group("Golpes")
+## Vida del árbol. Con daño 1: vida 1 = un golpe, vida 3 = tres golpes.
+@export var max_health := 1.0
+## Cuánto se sacude (grados) al recibir un golpe que no lo corta.
+@export var shake_degrees := 6.0
+@export_group("Partes que se desprenden")
+## Altura (en el espacio del modelo) a la que queda el centro de cada parte caída.
+@export var part_land_height := 0.2
+@export var part_fly_distance := 0.9
+@export var part_hop := 0.5
+## Recurso extra que da cada parte al desprenderse (0 = ninguno).
+@export var part_drop_amount := 0
+@export_group("Apariencia")
+## MeshInstance3D que reciben el color de hoja que reparte el forest_spawner (el primero da el material base).
+@export var leaf_nodes: Array[NodePath] = [^"Model/Upper/Crown"]
+@export_group("Colocación")
+## Al empezar, baja/sube el árbol hasta la altura del terreno. Útil si lo arrastrás a mano al nivel.
+@export var snap_to_terrain := true
 @export_group("Animación de caída")
 @export var fall_time := 0.45
 @export var wait_time := 1.0
 @export var shrink_time := 0.35
-@export_subgroup("Mitad de arriba (copa)")
+@export_subgroup("Mitad de arriba")
 @export var upper_fall_angle := 90.0
 @export var upper_fall_distance := 0.6
 @export var upper_land_height := 0.4   # altura del pivote al quedar en el suelo (≈ radio de la copa)
@@ -17,57 +47,152 @@ extends StaticBody3D
 @export var lower_fall_distance := 0.25
 @export var lower_land_height := 0.17  # ≈ radio del tronco
 @export var lower_hop := 0.1
-
 @export_group("Recurso")
 @export var drop_item: Resource        # un ItemData (por ejemplo wood.tres)
 @export var drop_amount := 1
 
+var health := 1.0
 var is_cut := false
+
+var _parts: Array[Node3D] = []
+var _next_part := 0
+var _shake_tween: Tween
 
 @onready var model: Node3D = $Model
 @onready var lower: Node3D = $Model/Lower
 @onready var upper: Node3D = $Model/Upper
-@onready var crown: MeshInstance3D = $Model/Upper/Crown
-@onready var lower_face: Node3D = $Model/Lower/CutFace
-@onready var upper_face: Node3D = $Model/Upper/CutFace
 @onready var collision: CollisionShape3D = $CollisionShape3D
+var lower_face: Node3D
+var upper_face: Node3D
 
 
-# Lo llama forest_spawner al crear el árbol: tamaño, giro y material de la copa (compartido entre árboles).
+func _ready() -> void:
+	health = max_health
+	lower_face = get_node_or_null("Model/Lower/CutFace") as Node3D
+	upper_face = get_node_or_null("Model/Upper/CutFace") as Node3D
+	var parts_root := get_node_or_null("Model/Upper/Parts")
+	if parts_root != null:
+		for c in parts_root.get_children():
+			var n := c as Node3D
+			if n != null:
+				_parts.append(n)
+	if snap_to_terrain:
+		var terrain = get_tree().get_first_node_in_group("terrain")
+		if terrain != null:
+			global_position.y = terrain.get_height_at(global_position)
+
+
+# Lo llama forest_spawner al crear el árbol: tamaño, giro y material de hoja (compartido entre árboles).
 func apply_look(tree_scale: float, yaw: float, leaf_material: Material) -> void:
 	model.scale = Vector3.ONE * tree_scale
 	model.rotation.y = yaw
-	if leaf_material != null:
-		crown.material_override = leaf_material
+	if leaf_material == null:
+		return
+	for path in leaf_nodes:
+		var mi := get_node_or_null(path) as MeshInstance3D
+		if mi != null:
+			mi.material_override = leaf_material
 
 
-# Crea una variante del material de la copa con otro color. El spawner arma una paleta chica
+# Crea una variante del material de hoja con otro color. El spawner arma una paleta chica
 # y la reparte entre los árboles, así no hay un material distinto por árbol.
 func make_leaf_material(color: Color) -> Material:
-	var base := crown.get_active_material(0)
-	var mat := base.duplicate() as Material
-	if mat is ShaderMaterial:
-		(mat as ShaderMaterial).set_shader_parameter("albedo", color)
-	elif mat is StandardMaterial3D:
-		(mat as StandardMaterial3D).albedo_color = color
-	return mat
+	for path in leaf_nodes:
+		var mi := get_node_or_null(path) as MeshInstance3D
+		if mi == null:
+			continue
+		var base := mi.get_active_material(0)
+		if base == null:
+			continue
+		var mat := base.duplicate() as Material
+		if mat is ShaderMaterial:
+			(mat as ShaderMaterial).set_shader_parameter("albedo", color)
+		elif mat is StandardMaterial3D:
+			(mat as StandardMaterial3D).albedo_color = color
+		return mat
+	return null
 
 
-# dir_world: dirección horizontal desde el jugador hacia el árbol.
+# Corta el árbol de un golpe, sin importar su vida.
 func cut(dir_world: Vector3) -> void:
+	hit(dir_world, 1.0e9)
+
+
+# Un golpe: resta daño. Devuelve true si el árbol quedó cortado.
+# dir_world: dirección horizontal desde el jugador hacia el árbol.
+func hit(dir_world: Vector3, damage: float = 1.0) -> bool:
 	if is_cut:
-		return
+		return true
+	health -= damage
+	var d := model.global_transform.basis.inverse() * dir_world
+	d.y = 0.0
+	d = d.normalized() if d.length() > 0.001 else Vector3(0.0, 0.0, -1.0)
+
+	if health <= 0.001:
+		_do_cut(d)
+		return true
+	_detach_ready_parts(d)
+	_shake(d)
+	return false
+
+
+# ---------------------------------------------------------------- golpe sin cortar
+func _detach_ready_parts(d: Vector3) -> void:
+	var n := _parts.size()
+	while _next_part < n:
+		var threshold := max_health * (1.0 - float(_next_part + 1) / float(n + 1))
+		if health > threshold + 0.001:
+			break
+		_detach_part(_parts[_next_part], d)
+		_next_part += 1
+
+
+func _detach_part(part: Node3D, d: Vector3) -> void:
+	part.reparent(model)   # conserva su posición en el mundo y se independiza de la mitad de arriba
+	if drop_item != null and part_drop_amount > 0:
+		Inventory.add(drop_item, part_drop_amount)
+
+	var dir := d.rotated(Vector3.UP, randf_range(-0.7, 0.7))
+	var start := part.position
+	var end := Vector3(start.x + dir.x * part_fly_distance, part_land_height, start.z + dir.z * part_fly_distance)
+	var peak := maxf(start.y, end.y) + part_hop
+
+	var tw := part.create_tween().set_parallel(true)
+	tw.tween_property(part, "position:x", end.x, fall_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(part, "position:z", end.z, fall_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(part, "position:y", peak, fall_time * 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(part, "position:y", end.y, fall_time * 0.6).from(peak).set_delay(fall_time * 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(part, "rotation", part.rotation + Vector3(randf_range(-1.5, 1.5), randf_range(-1.5, 1.5), randf_range(-1.5, 1.5)), fall_time)
+
+	# en el suelo espera wait_time, se achica y desaparece
+	var tw2 := part.create_tween()
+	tw2.tween_interval(fall_time + wait_time)
+	tw2.tween_property(part, "scale", Vector3.ONE * 0.001, shrink_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw2.tween_callback(part.queue_free)
+
+
+func _shake(d: Vector3) -> void:
+	if _shake_tween != null:
+		_shake_tween.kill()
+	var axis := Vector3.UP.cross(d).normalized()
+	var amp := deg_to_rad(shake_degrees)
+	_shake_tween = create_tween()
+	_shake_tween.tween_method(func(t: float) -> void: upper.basis = Basis(axis, amp * sin(t * TAU * 2.0) * (1.0 - t)), 0.0, 1.0, 0.3)
+
+
+# ---------------------------------------------------------------- corte final
+func _do_cut(d: Vector3) -> void:
 	is_cut = true
 	remove_from_group("cuttable")
 	if drop_item != null:
 		Inventory.add(drop_item, drop_amount)
 	collision.set_deferred("disabled", true)
-	lower_face.visible = true
-	upper_face.visible = true
-
-	var d := model.global_transform.basis.inverse() * dir_world
-	d.y = 0.0
-	d = d.normalized() if d.length() > 0.001 else Vector3(0.0, 0.0, -1.0)
+	if _shake_tween != null:
+		_shake_tween.kill()
+	if lower_face != null:
+		lower_face.visible = true
+	if upper_face != null:
+		upper_face.visible = true
 
 	_fall(upper, d, upper_fall_angle, upper_fall_distance, upper_land_height, upper_hop)
 	_fall(lower, -d, lower_fall_angle, lower_fall_distance, lower_land_height, lower_hop)

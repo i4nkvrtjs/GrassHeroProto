@@ -1,27 +1,9 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=11 format=3 uid="uid://badcmqu0s4236"]
 
-[ext_resource type="Script" path="res://campfire.gd" id="1_fire"]
+[ext_resource type="Script" uid="uid://c35whes57v0si" path="res://campfire.gd" id="1_fire"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_log"]
 albedo_color = Color(0.32, 0.2, 0.12, 1)
-roughness = 1.0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flame_out"]
-shading_mode = 0
-albedo_color = Color(1, 0.45, 0.1, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flame_in"]
-shading_mode = 0
-albedo_color = Color(1, 0.85, 0.3, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_spark"]
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-
-[sub_resource type="Gradient" id="Gradient_spark"]
-offsets = PackedFloat32Array(0, 1)
-colors = PackedColorArray(1, 0.85, 0.3, 1, 1, 0.3, 0.05, 0)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_log"]
 material = SubResource("StandardMaterial3D_log")
@@ -31,6 +13,10 @@ height = 0.8
 radial_segments = 8
 rings = 1
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flame_out"]
+shading_mode = 0
+albedo_color = Color(1, 0.45, 0.1, 1)
+
 [sub_resource type="CylinderMesh" id="CylinderMesh_flame_out"]
 material = SubResource("StandardMaterial3D_flame_out")
 top_radius = 0.0
@@ -38,6 +24,10 @@ bottom_radius = 0.22
 height = 0.6
 radial_segments = 6
 rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flame_in"]
+shading_mode = 0
+albedo_color = Color(1, 0.85, 0.3, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_flame_in"]
 material = SubResource("StandardMaterial3D_flame_in")
@@ -47,6 +37,11 @@ height = 0.42
 radial_segments = 6
 rings = 1
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_spark"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
 [sub_resource type="SphereMesh" id="SphereMesh_spark"]
 material = SubResource("StandardMaterial3D_spark")
 radius = 0.03
@@ -54,46 +49,46 @@ height = 0.06
 radial_segments = 6
 rings = 3
 
+[sub_resource type="Gradient" id="Gradient_spark"]
+colors = PackedColorArray(1, 0.85, 0.3, 1, 1, 0.3, 0.05, 0)
+
 [node name="Campfire" type="Node3D"]
 script = ExtResource("1_fire")
 
 [node name="Logs" type="Node3D" parent="."]
 
 [node name="Log1" type="MeshInstance3D" parent="Logs"]
-position = Vector3(0, 0.07, 0)
-rotation = Vector3(1.5708, 0, 0)
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, -1, 0, 1, -3.61999e-06, 0, 0.07, 0)
 mesh = SubResource("CylinderMesh_log")
 
 [node name="Log2" type="MeshInstance3D" parent="Logs"]
-position = Vector3(0, 0.07, 0)
-rotation = Vector3(1.5708, 1.0472, 0)
+transform = Transform3D(0.499998, 0.866027, -3.13501e-06, 0, -3.61999e-06, -1, -0.866027, 0.499998, -1.80999e-06, 0, 0.07, 0)
 mesh = SubResource("CylinderMesh_log")
 
 [node name="Log3" type="MeshInstance3D" parent="Logs"]
-position = Vector3(0, 0.07, 0)
-rotation = Vector3(1.5708, 2.0944, 0)
+transform = Transform3D(-0.500004, 0.866023, -3.13499e-06, 0, -3.61999e-06, -1, -0.866023, -0.500004, 1.81001e-06, 0, 0.07, 0)
 mesh = SubResource("CylinderMesh_log")
 
 [node name="Flame" type="Node3D" parent="."]
 
 [node name="Outer" type="MeshInstance3D" parent="Flame"]
-position = Vector3(0, 0.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_flame_out")
 
 [node name="Inner" type="MeshInstance3D" parent="Flame"]
-position = Vector3(0, 0.3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_flame_in")
 
 [node name="Light" type="OmniLight3D" parent="."]
-position = Vector3(0, 0.7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 light_color = Color(1, 0.6, 0.25, 1)
 light_energy = 2.5
-omni_range = 7.0
+omni_range = 14.0
 
 [node name="Sparks" type="CPUParticles3D" parent="."]
-position = Vector3(0, 0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 amount = 14
 lifetime = 1.4
 mesh = SubResource("SphereMesh_spark")

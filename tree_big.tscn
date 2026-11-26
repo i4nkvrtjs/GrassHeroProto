@@ -1,0 +1,123 @@
+[gd_scene load_steps=13 format=3 uid="uid://qmp3rvnuauso"]
+
+[ext_resource type="Script" uid="uid://dsdb030lgb348" path="res://cuttable_tree.gd" id="1_tree"]
+[ext_resource type="Resource" path="res://wood.tres" id="2_wood"]
+[ext_resource type="Shader" uid="uid://cua5hdlpwgiv0" path="res://cutout.gdshader" id="3_cutout"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_trunk"]
+height = 0.8
+radius = 0.3
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bark"]
+render_priority = 0
+shader = ExtResource("3_cutout")
+shader_parameter/albedo = Color(0.33, 0.22, 0.14, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/opacity = 1.0
+shader_parameter/cutout_softness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trunk_lower"]
+material = SubResource("ShaderMaterial_bark")
+top_radius = 0.25
+bottom_radius = 0.28
+height = 0.35
+radial_segments = 10
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cut"]
+render_priority = 0
+shader = ExtResource("3_cutout")
+shader_parameter/albedo = Color(0.93, 0.78, 0.52, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/opacity = 1.0
+shader_parameter/cutout_softness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cut_face"]
+material = SubResource("ShaderMaterial_cut")
+top_radius = 0.24
+bottom_radius = 0.24
+height = 0.006
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trunk_upper"]
+material = SubResource("ShaderMaterial_bark")
+top_radius = 0.2
+bottom_radius = 0.25
+height = 0.55
+radial_segments = 10
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_leaf"]
+render_priority = 0
+shader = ExtResource("3_cutout")
+shader_parameter/albedo = Color(0.2, 0.5, 0.22, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/opacity = 1.0
+shader_parameter/cutout_softness = 0.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_crown"]
+material = SubResource("ShaderMaterial_leaf")
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_part"]
+material = SubResource("ShaderMaterial_leaf")
+radius = 0.3
+height = 0.6
+radial_segments = 12
+rings = 6
+
+[node name="TreeBig" type="StaticBody3D" groups=["cuttable"]]
+collision_layer = 3
+script = ExtResource("1_tree")
+max_health = 3.0
+part_land_height = 0.3
+leaf_nodes = Array[NodePath]([NodePath("Model/Upper/Crown"), NodePath("Model/Upper/Parts/Part1"), NodePath("Model/Upper/Parts/Part2")])
+upper_fall_distance = 0.9
+upper_land_height = 0.5
+lower_land_height = 0.28
+drop_item = ExtResource("2_wood")
+drop_amount = 3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("CylinderShape3D_trunk")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Lower" type="Node3D" parent="Model"]
+
+[node name="Trunk" type="MeshInstance3D" parent="Model/Lower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 0)
+mesh = SubResource("CylinderMesh_trunk_lower")
+
+[node name="CutFace" type="MeshInstance3D" parent="Model/Lower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+visible = false
+mesh = SubResource("CylinderMesh_cut_face")
+
+[node name="Upper" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+
+[node name="Trunk" type="MeshInstance3D" parent="Model/Upper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 0)
+mesh = SubResource("CylinderMesh_trunk_upper")
+
+[node name="Crown" type="MeshInstance3D" parent="Model/Upper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+mesh = SubResource("SphereMesh_crown")
+
+[node name="Parts" type="Node3D" parent="Model/Upper"]
+
+[node name="Part1" type="MeshInstance3D" parent="Model/Upper/Parts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.75, 0.1)
+mesh = SubResource("SphereMesh_part")
+
+[node name="Part2" type="MeshInstance3D" parent="Model/Upper/Parts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.05, -0.2)
+mesh = SubResource("SphereMesh_part")
+
+[node name="CutFace" type="MeshInstance3D" parent="Model/Upper"]
+visible = false
+mesh = SubResource("CylinderMesh_cut_face")

@@ -59,6 +59,14 @@ shading_mode = 0
 vertex_color_use_as_albedo = true
 vertex_color_is_srgb = true
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_charge"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_color = Color(1, 1, 1, 0.3)
+
 [sub_resource type="Animation" id="Animation_attack"]
 resource_name = "attack"
 length = 0.4
@@ -168,6 +176,12 @@ visible = false
 position = Vector3(0, 0.45, 0)
 cast_shadow = 0
 material_override = SubResource("StandardMaterial3D_special")
+
+[node name="ChargePreview" type="MeshInstance3D" parent="Visual"]
+visible = false
+position = Vector3(0, 0.3, 0)
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_charge")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
