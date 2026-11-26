@@ -1,0 +1,23 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://upgrade_row.gd" id="1_row"]
+
+[node name="UpgradeRow" type="HBoxContainer"]
+theme_override_constants/separation = 12
+script = ExtResource("1_row")
+
+[node name="Info" type="Label" parent="."]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Mejora"
+
+[node name="Cost" type="Label" parent="."]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "5 Madera"
+horizontal_alignment = 2
+
+[node name="Buy" type="Button" parent="."]
+layout_mode = 2
+text = "Mejorar"

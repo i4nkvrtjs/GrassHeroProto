@@ -1,0 +1,188 @@
+[gd_scene load_steps=19 format=3 uid="uid://cbs01yrg8ioet"]
+
+[ext_resource type="Script" uid="uid://bow2cfywhmjm2" path="res://camp.gd" id="1_camp"]
+[ext_resource type="PackedScene" path="res://player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://campfire.tscn" id="3_fire"]
+[ext_resource type="Script" uid="uid://c8u8ktqr8y75d" path="res://follow_camera.gd" id="4_cam"]
+[ext_resource type="Script" uid="uid://cnr5uyjstakvp" path="res://interaction_point.gd" id="5_point"]
+[ext_resource type="PackedScene" path="res://upgrade_panel.tscn" id="6_panel"]
+[ext_resource type="Script" path="res://circle_wall.gd" id="7_wall"]
+
+[sub_resource type="Environment" id="Environment_camp"]
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(0.35, 0.4, 0.7, 1)
+ambient_light_energy = 0.06
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_color = Color(0.22, 0.27, 0.18, 1)
+metallic_specular = 0.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ground"]
+material = SubResource("StandardMaterial3D_ground")
+top_radius = 5.4
+bottom_radius = 5.4
+height = 0.1
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_floor"]
+height = 1.0
+radius = 5.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_beam"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.8, 0.4, 0.1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_beam"]
+material = SubResource("StandardMaterial3D_beam")
+top_radius = 4.0
+bottom_radius = 4.0
+height = 6.0
+radial_segments = 48
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_point"]
+radius = 0.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rune"]
+shading_mode = 0
+albedo_color = Color(1, 0.82, 0.3, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rune"]
+material = SubResource("StandardMaterial3D_rune")
+top_radius = 0.35
+bottom_radius = 0.35
+height = 0.05
+radial_segments = 16
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rune_rest"]
+shading_mode = 0
+albedo_color = Color(0.55, 0.75, 1, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rune_rest"]
+material = SubResource("StandardMaterial3D_rune_rest")
+top_radius = 0.35
+bottom_radius = 0.35
+height = 0.05
+radial_segments = 16
+rings = 1
+
+[node name="Camp" type="Node3D"]
+script = ExtResource("1_camp")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_camp")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.877583, -0.375547, 0.298016, 0, 0.62161, 0.783327, -0.479426, -0.687434, 0.545514, 0, 0, 0)
+light_color = Color(0.55, 0.65, 1, 1)
+light_energy = 0.05
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_ground")
+
+[node name="FloorShape" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("CylinderShape3D_floor")
+
+[node name="DarknessWall" type="StaticBody3D" parent="."]
+script = ExtResource("7_wall")
+
+[node name="Campfire" parent="." instance=ExtResource("3_fire")]
+
+[node name="LightBeam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_beam")
+
+[node name="BeamLight" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 6, 0)
+light_color = Color(1, 0.85, 0.55, 1)
+light_energy = 3.5
+spot_range = 10.0
+spot_angle = 34.0
+
+[node name="UpgradePoint" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.4)
+script = ExtResource("5_point")
+prompt_text = "E: Mejoras"
+
+[node name="Shape" type="CollisionShape3D" parent="UpgradePoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("SphereShape3D_point")
+
+[node name="Rune" type="MeshInstance3D" parent="UpgradePoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_rune")
+
+[node name="RestPoint" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.4)
+script = ExtResource("5_point")
+prompt_text = "E: Pasar la noche"
+
+[node name="Shape" type="CollisionShape3D" parent="RestPoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("SphereShape3D_point")
+
+[node name="Rune" type="MeshInstance3D" parent="RestPoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_rune_rest")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.05, 1.2)
+can_attack = false
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(0.707106, -0.473128, 0.525502, 0, 0.74317, 0.669102, -0.707108, -0.473126, 0.5255, 0, 0, 0)
+current = true
+fov = 32.0
+near = 1.0
+far = 80.0
+script = ExtResource("4_cam")
+distance = 11.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Info" type="Label" parent="HUD"]
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 700.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+text = "Campamento"
+
+[node name="Prompt" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -90.0
+offset_right = 150.0
+offset_bottom = -60.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+text = "E: Mejoras"
+horizontal_alignment = 1
+
+[node name="UpgradePanel" parent="HUD" instance=ExtResource("6_panel")]
+visible = false

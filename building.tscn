@@ -1,0 +1,165 @@
+[gd_scene load_steps=19 format=3 uid="uid://crf2o7a5uylcu"]
+
+[ext_resource type="Script" uid="uid://bit72m5ecrnxh" path="res://building.gd" id="1_b"]
+[ext_resource type="Shader" uid="uid://cua5hdlpwgiv0" path="res://cutout.gdshader" id="2_cutout"]
+[ext_resource type="Script" uid="uid://bym3smsi00ks" path="res://dialogue_trigger.gd" id="3_trigger"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.6, 0.45, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(5.8, 0.04, 4.8)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
+render_priority = 0
+shader = ExtResource("2_cutout")
+shader_parameter/albedo = Color(0.85, 0.8, 0.7, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/opacity = 1.0
+shader_parameter/cutout_softness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_ns"]
+material = SubResource("ShaderMaterial_wall")
+size = Vector3(6, 2.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ns"]
+size = Vector3(6, 2.2, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ew"]
+material = SubResource("ShaderMaterial_wall")
+size = Vector3(0.2, 2.2, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ew"]
+size = Vector3(0.2, 2.2, 5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_door"]
+material = SubResource("ShaderMaterial_wall")
+size = Vector3(2.2, 2.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door"]
+size = Vector3(2.2, 2.2, 0.2)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_roof"]
+render_priority = 0
+shader = ExtResource("2_cutout")
+shader_parameter/albedo = Color(0.55, 0.2, 0.15, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/opacity = 1.0
+shader_parameter/cutout_softness = 0.4
+
+[sub_resource type="PrismMesh" id="PrismMesh_roof"]
+material = SubResource("ShaderMaterial_roof")
+size = Vector3(6.8, 1.2, 5.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_interior"]
+size = Vector3(5.6, 2, 4.6)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_item"]
+radius = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_chest"]
+albedo_color = Color(0.45, 0.28, 0.12, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_chest"]
+material = SubResource("StandardMaterial3D_chest")
+size = Vector3(0.6, 0.36, 0.4)
+
+[node name="Building" type="Node3D"]
+script = ExtResource("1_b")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_floor")
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="WallN" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.4)
+
+[node name="Pivot" type="Node3D" parent="Walls/WallN"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/WallN/Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("BoxMesh_ns")
+
+[node name="Shape" type="CollisionShape3D" parent="Walls/WallN"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_ns")
+
+[node name="WallW" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0, 0)
+
+[node name="Pivot" type="Node3D" parent="Walls/WallW"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/WallW/Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("BoxMesh_ew")
+
+[node name="Shape" type="CollisionShape3D" parent="Walls/WallW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_ew")
+
+[node name="WallE" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0, 0)
+
+[node name="Pivot" type="Node3D" parent="Walls/WallE"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/WallE/Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("BoxMesh_ew")
+
+[node name="Shape" type="CollisionShape3D" parent="Walls/WallE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_ew")
+
+[node name="WallSL" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, 2.4)
+
+[node name="Pivot" type="Node3D" parent="Walls/WallSL"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/WallSL/Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("BoxMesh_door")
+
+[node name="Shape" type="CollisionShape3D" parent="Walls/WallSL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_door")
+
+[node name="WallSR" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0, 2.4)
+
+[node name="Pivot" type="Node3D" parent="Walls/WallSR"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/WallSR/Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("BoxMesh_door")
+
+[node name="Shape" type="CollisionShape3D" parent="Walls/WallSR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_door")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("PrismMesh_roof")
+
+[node name="Interior" type="Area3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_interior")
+
+[node name="Item" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.3)
+script = ExtResource("3_trigger")
+prompt_text = "E: Examinar"
+
+[node name="Shape" type="CollisionShape3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("SphereShape3D_item")
+
+[node name="Chest" type="MeshInstance3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+mesh = SubResource("BoxMesh_chest")

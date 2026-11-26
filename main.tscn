@@ -1,0 +1,60 @@
+[gd_scene load_steps=8 format=3 uid="uid://cf1qcbnpnglnp"]
+
+[ext_resource type="Script" uid="uid://b6pl40an1y51b" path="res://main.gd" id="1_main"]
+[ext_resource type="PackedScene" uid="uid://vrdjtj2mdqgf" path="res://level_01.tscn" id="2_7mycd"]
+[ext_resource type="PackedScene" path="res://player.tscn" id="2_player"]
+[ext_resource type="Script" uid="uid://c8u8ktqr8y75d" path="res://follow_camera.gd" id="5_cam"]
+[ext_resource type="PackedScene" path="res://stamina_bar.tscn" id="7_stamina"]
+[ext_resource type="Script" uid="uid://c4d1aqfsmi8d" path="res://orbit_camera.gd" id="8_orbit"]
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 1
+background_color = Color(0.62, 0.8, 0.92, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.78, 0.84, 0.95, 1)
+ambient_light_energy = 0.55
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+level_scene = ExtResource("2_7mycd")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, 0.394015, -0.30782, 0, 0.615639, 0.788028, 0.500001, -0.682452, 0.533158, 0, 0, 0)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 26.0
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(0.707106, -0.473128, 0.525502, 0, 0.74317, 0.669102, -0.707108, -0.473126, 0.5255, 0, 0, 0)
+fov = 32.0
+near = 1.0
+far = 80.0
+script = ExtResource("5_cam")
+
+[node name="OrbitCamera" type="Camera3D" parent="."]
+transform = Transform3D(0.707106, -0.399263, 0.583601, 0, 0.825336, 0.564642, -0.707108, -0.399262, 0.583599, 0, 0, 0)
+fov = 55.0
+near = 0.1
+far = 100.0
+script = ExtResource("8_orbit")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Info" type="Label" parent="HUD"]
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 1100.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+text = "WASD / flechas: mover    Espacio o clic: atacar    E: interactuar    C: cámara"
+
+[node name="StaminaBar" parent="HUD" instance=ExtResource("7_stamina")]

@@ -1,0 +1,101 @@
+[gd_scene load_steps=12 format=3 uid="uid://di7b2xcand11f"]
+
+[ext_resource type="Script" uid="uid://dsdb030lgb348" path="res://cuttable_tree.gd" id="1_tree"]
+[ext_resource type="Resource" path="res://wood.tres" id="2_wood"]
+[ext_resource type="Shader" uid="uid://cua5hdlpwgiv0" path="res://cutout.gdshader" id="3_cutout"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_trunk"]
+height = 0.6
+radius = 0.19
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bark"]
+render_priority = 0
+shader = ExtResource("3_cutout")
+shader_parameter/albedo = Color(0.42, 0.28, 0.17, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/opacity = 1.0
+shader_parameter/cutout_softness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trunk_lower"]
+material = SubResource("ShaderMaterial_bark")
+top_radius = 0.155
+bottom_radius = 0.17
+height = 0.25
+radial_segments = 10
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cut"]
+render_priority = 0
+shader = ExtResource("3_cutout")
+shader_parameter/albedo = Color(0.93, 0.78, 0.52, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/opacity = 1.0
+shader_parameter/cutout_softness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cut_face"]
+material = SubResource("ShaderMaterial_cut")
+top_radius = 0.15
+bottom_radius = 0.15
+height = 0.006
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trunk_upper"]
+material = SubResource("ShaderMaterial_bark")
+top_radius = 0.13
+bottom_radius = 0.155
+height = 0.45
+radial_segments = 10
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_leaf"]
+render_priority = 0
+shader = ExtResource("3_cutout")
+shader_parameter/albedo = Color(0.32, 0.62, 0.27, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/opacity = 1.0
+shader_parameter/cutout_softness = 0.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_crown"]
+material = SubResource("ShaderMaterial_leaf")
+radius = 0.4
+height = 0.8
+radial_segments = 16
+rings = 8
+
+[node name="Tree" type="StaticBody3D" groups=["cuttable"]]
+collision_layer = 3
+script = ExtResource("1_tree")
+drop_item = ExtResource("2_wood")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("CylinderShape3D_trunk")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Lower" type="Node3D" parent="Model"]
+
+[node name="Trunk" type="MeshInstance3D" parent="Model/Lower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
+mesh = SubResource("CylinderMesh_trunk_lower")
+
+[node name="CutFace" type="MeshInstance3D" parent="Model/Lower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+visible = false
+mesh = SubResource("CylinderMesh_cut_face")
+
+[node name="Upper" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+
+[node name="Trunk" type="MeshInstance3D" parent="Model/Upper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+mesh = SubResource("CylinderMesh_trunk_upper")
+
+[node name="Crown" type="MeshInstance3D" parent="Model/Upper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("SphereMesh_crown")
+
+[node name="CutFace" type="MeshInstance3D" parent="Model/Upper"]
+visible = false
+mesh = SubResource("CylinderMesh_cut_face")

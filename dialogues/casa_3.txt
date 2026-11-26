@@ -1,0 +1,4 @@
+# Cofre viejo
+Dentro hay un mapa roto y una nota.
+# Nota
+"Si lees esto, sigue cortando. Cada árbol cuenta."
