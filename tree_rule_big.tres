@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="TreeRule" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="TreeRule" load_steps=3 format=3 uid="uid://c4mqpjvfc6xfn"]
 
-[ext_resource type="Script" path="res://tree_rule.gd" id="1_rule"]
-[ext_resource type="PackedScene" path="res://tree_big.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://gktlq2hj8s62" path="res://tree_rule.gd" id="1_rule"]
+[ext_resource type="PackedScene" uid="uid://qmp3rvnuauso" path="res://tree_big.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_rule")
 scene = ExtResource("2_scene")
-count = 60
-spacing = 1.7
-scale_range = Vector2(0.9, 1.2)
+count = 200
+spacing = 0.7
+scale_range = Vector2(0.9, 1)
 max_slope = -1.0

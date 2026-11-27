@@ -1,0 +1,100 @@
+[gd_scene load_steps=5 format=3 uid="uid://dgdt3gjyutgjn"]
+
+[ext_resource type="Shader" uid="uid://cua5hdlpwgiv0" path="res://cutout.gdshader" id="1_cutout"]
+
+[sub_resource type="GDScript" id="GDScript_grass"]
+script/source = "extends Node3D
+## Pasto alto. Cumple el mismo contrato que los arboles para forest_spawner:
+##  - snap_to_terrain: al arrastrarlo a mano al nivel se apoya en el terreno
+##    (el spawner lo pone en false porque ya lo posiciona a la altura del terreno).
+##  - apply_look(): escala, giro y material de hoja que reparte el spawner.
+##  - make_leaf_material(): variante de color para la paleta compartida del bosque.
+## No es cortable ni da recursos: es decoracion que spawnea como un arbol.
+
+@export var snap_to_terrain := true
+
+@onready var model: Node3D = $Model
+
+func _ready() -> void:
+	if snap_to_terrain:
+		var terrain = get_tree().get_first_node_in_group(\"terrain\")
+		if terrain != null:
+			global_position.y = terrain.get_height_at(global_position)
+
+# Lo llama forest_spawner al crear el pasto: tamano, giro y material de hoja.
+func apply_look(plant_scale: float, yaw: float, leaf_material: Material) -> void:
+	model.scale = Vector3.ONE * plant_scale
+	model.rotation.y = yaw
+	if leaf_material == null:
+		return
+	for c in model.get_children():
+		var mi := c as MeshInstance3D
+		if mi != null:
+			mi.material_override = leaf_material
+
+# Crea una variante del material de hoja con otro color (paleta compartida del spawner).
+func make_leaf_material(color: Color) -> Material:
+	for c in model.get_children():
+		var mi := c as MeshInstance3D
+		if mi == null:
+			continue
+		var base := mi.get_active_material(0)
+		if base == null:
+			continue
+		var mat := base.duplicate() as Material
+		if mat is ShaderMaterial:
+			(mat as ShaderMaterial).set_shader_parameter(\"albedo\", color)
+		elif mat is StandardMaterial3D:
+			(mat as StandardMaterial3D).albedo_color = color
+		return mat
+	return null
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blade"]
+render_priority = 0
+shader = ExtResource("1_cutout")
+shader_parameter/albedo = Color(0.35, 0.62, 0.25, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/opacity = 1.0
+shader_parameter/cutout_softness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_blade"]
+material = SubResource("ShaderMaterial_blade")
+top_radius = 0.0
+bottom_radius = 0.035
+height = 0.7
+radial_segments = 4
+rings = 1
+
+[node name="Grass" type="Node3D"]
+script = SubResource("GDScript_grass")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Blade1" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.915681, 0.0586669, 0.0484996, -0.0458863, 1.174, 0, -0.048439, -0.00310344, 0.916827, 0.0205334, 0.410899, -0.00108621)
+mesh = SubResource("CylinderMesh_blade")
+
+[node name="Blade2" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.608862, 0.101749, -0.79513, -0.192031, 0.85285, 0, 0.78058, 0.130445, 0.620211, 0.0850896, 0.298498, 0.109087)
+mesh = SubResource("CylinderMesh_blade")
+
+[node name="Blade3" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(-0.0878298, -0.0227318, -0.951468, -0.250247, 0.880092, 0, 0.918278, 0.237666, -0.0910042, -0.0174403, 0.308032, 0.182342)
+mesh = SubResource("CylinderMesh_blade")
+
+[node name="Blade4" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(-0.799672, -0.357208, -0.363866, -0.265419, 1.28016, 0, 0.348103, 0.155496, -0.835882, -0.192691, 0.448056, 0.0838797)
+mesh = SubResource("CylinderMesh_blade")
+
+[node name="Blade5" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(-0.917164, -0.176815, 0.583018, -0.228905, 0.982418, 0, -0.570349, -0.109955, -0.937537, -0.110347, 0.343846, -0.0686204)
+mesh = SubResource("CylinderMesh_blade")
+
+[node name="Blade6" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(-0.274662, -0.10716, 0.86916, -0.277407, 1.07106, 0, -0.828316, -0.323169, -0.288206, -0.0602755, 0.374871, -0.181776)
+mesh = SubResource("CylinderMesh_blade")
+
+[node name="Blade7" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.512256, 0.161236, 0.896917, -0.325263, 0.957184, 0, -0.852485, -0.268325, 0.538955, 0.0953997, 0.335014, -0.158762)
+mesh = SubResource("CylinderMesh_blade")

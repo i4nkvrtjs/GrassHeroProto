@@ -87,6 +87,7 @@ shape = SubResource("CylinderShape3D_trunk")
 [node name="Model" type="Node3D" parent="."]
 
 [node name="Lower" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0707812, 0)
 
 [node name="Trunk" type="MeshInstance3D" parent="Model/Lower"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 0)
@@ -98,7 +99,7 @@ visible = false
 mesh = SubResource("CylinderMesh_cut_face")
 
 [node name="Upper" type="Node3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.279219, 0)
 
 [node name="Trunk" type="MeshInstance3D" parent="Model/Upper"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 0)

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b6pl40an1y51b" path="res://main.gd" id="1_main"]
 [ext_resource type="PackedScene" uid="uid://d2dltmxvg6ali" path="res://level_01.tscn" id="2_7mycd"]
-[ext_resource type="PackedScene" path="res://player.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://dv1vvflbpg88x" path="res://player.tscn" id="2_player"]
 [ext_resource type="Script" uid="uid://c8u8ktqr8y75d" path="res://follow_camera.gd" id="5_cam"]
 [ext_resource type="PackedScene" path="res://stamina_bar.tscn" id="7_stamina"]
 [ext_resource type="Script" uid="uid://c4d1aqfsmi8d" path="res://orbit_camera.gd" id="8_orbit"]
@@ -13,6 +13,7 @@ background_color = Color(0.62, 0.8, 0.92, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.78, 0.84, 0.95, 1)
 ambient_light_energy = 0.55
+tonemap_mode = 4
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -22,7 +23,7 @@ level_scene = ExtResource("2_7mycd")
 environment = SubResource("Environment_main")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866025, 0.394015, -0.30782, 0, 0.615639, 0.788028, 0.500001, -0.682452, 0.533158, 0, 0, 0)
+transform = Transform3D(0.607856, 0.715065, 0.345243, -0.616855, 0.151462, 0.772366, 0.500001, -0.682452, 0.533159, 0, 2.59232, 0)
 light_energy = 1.15
 shadow_enabled = true
 directional_shadow_mode = 0

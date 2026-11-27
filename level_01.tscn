@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://d2dltmxvg6ali"]
+[gd_scene load_steps=14 format=3 uid="uid://d2dltmxvg6ali"]
 
 [ext_resource type="Script" uid="uid://ingyjgi3gu8a" path="res://terrain.gd" id="1_terrain"]
 [ext_resource type="Texture2D" uid="uid://btetab0evpjk4" path="res://level_01_heightmap.png" id="2_heightmap"]
@@ -10,7 +10,8 @@
 [ext_resource type="Resource" path="res://dialogue_house2.tres" id="8_d2"]
 [ext_resource type="Resource" path="res://dialogue_house3.tres" id="9_d3"]
 [ext_resource type="Script" uid="uid://d0es1i6hah22w" path="res://forest_spawner.gd" id="10_forest"]
-[ext_resource type="PackedScene" uid="uid://qmp3rvnuauso" path="res://tree_big.tscn" id="11_e3hfu"]
+[ext_resource type="PackedScene" uid="uid://di7b2xcand11f" path="res://tree.tscn" id="11_pl2qr"]
+[ext_resource type="Resource" uid="uid://c4mqpjvfc6xfn" path="res://tree_rule_big.tres" id="12_rlskx"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
 render_priority = 0
@@ -51,7 +52,7 @@ building_scene = ExtResource("6_building")
 dialogue = ExtResource("8_d2")
 
 [node name="Building3" type="Marker3D" parent="Buildings" groups=["terrain_flatten"]]
-transform = Transform3D(-1, 0, -7.23998e-06, 0, 1, 0, 7.23998e-06, 0, -1, 4, 0, 12)
+transform = Transform3D(-1, 0, -7.23998e-06, 0, 1, 0, 7.23998e-06, 0, -1, 12.8103, 0, 21.9147)
 gizmo_extents = 1.5
 script = ExtResource("5_marker")
 building_scene = ExtResource("6_building")
@@ -59,5 +60,7 @@ dialogue = ExtResource("9_d3")
 
 [node name="Forest" type="Node3D" parent="."]
 script = ExtResource("10_forest")
-tree_scene = ExtResource("11_e3hfu")
-min_spacing = 1.0
+tree_scene = ExtResource("11_pl2qr")
+scale_range = Vector2(0.4, 1)
+extra_trees = Array[Resource]([ExtResource("12_rlskx")])
+max_slope_degrees = 80.0
