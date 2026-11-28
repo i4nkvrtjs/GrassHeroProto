@@ -8,3 +8,6 @@ res://tree_big.tscn
 res://tree.tscn
 res://player.tscn
 res://grass.tscn
+res://cuttable_tree.gd
+res://forest_spawner.gd
+res://water.gd

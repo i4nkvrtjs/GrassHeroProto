@@ -30,6 +30,8 @@ extends StaticBody3D
 @export_group("Apariencia")
 ## MeshInstance3D que reciben el color de hoja que reparte el forest_spawner (el primero da el material base).
 @export var leaf_nodes: Array[NodePath] = [^"Model/Upper/Crown"]
+## Colores propios de este tipo. Si está vacío se usan los "Leaf Colors" del Forest.
+@export var tint_colors: Array[Color] = []
 @export_group("Colocación")
 ## Al empezar, baja/sube el árbol hasta la altura del terreno. Útil si lo arrastrás a mano al nivel.
 @export var snap_to_terrain := true

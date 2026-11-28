@@ -139,12 +139,16 @@ func _spawn() -> void:
 			add_child(t)
 
 			var leaf_mat: Material = null
-			if not leaf_colors.is_empty():
-				var ci := rng.randi() % leaf_colors.size()
+			var colors: Array = leaf_colors
+			var own = t.get("tint_colors")   # colores propios del tipo (opcional)
+			if own is Array and not own.is_empty():
+				colors = own
+			if not colors.is_empty():
+				var ci := rng.randi() % colors.size()
 				var si := rng.randi() % shades_per_color
 				var pkey := (job_idx * 16 + ci) * 8 + si
 				if not palette.has(pkey):
-					var col := leaf_colors[ci]
+					var col: Color = colors[ci]
 					var shade := (float(si) / maxf(float(shades_per_color - 1), 1.0) - 0.5) * 0.16
 					if shade > 0.0:
 						col = col.lightened(shade)

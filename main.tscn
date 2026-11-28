@@ -1,7 +1,7 @@
 [gd_scene load_steps=8 format=3 uid="uid://cf1qcbnpnglnp"]
 
 [ext_resource type="Script" uid="uid://b6pl40an1y51b" path="res://main.gd" id="1_main"]
-[ext_resource type="PackedScene" uid="uid://d2dltmxvg6ali" path="res://level_01.tscn" id="2_7mycd"]
+[ext_resource type="PackedScene" uid="uid://c4q8dgbogn7bq" path="res://level_01.tscn" id="2_7mycd"]
 [ext_resource type="PackedScene" uid="uid://dv1vvflbpg88x" path="res://player.tscn" id="2_player"]
 [ext_resource type="Script" uid="uid://c8u8ktqr8y75d" path="res://follow_camera.gd" id="5_cam"]
 [ext_resource type="PackedScene" path="res://stamina_bar.tscn" id="7_stamina"]
