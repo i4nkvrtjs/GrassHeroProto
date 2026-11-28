@@ -11,6 +11,7 @@ extends Node3D
 @onready var iso_camera = $Camera
 @onready var orbit_camera = $OrbitCamera
 @onready var player = $Player
+@onready var companion = $Companion
 @onready var info: Label = $HUD/Info
 
 var fps_timer := 0.0
@@ -39,6 +40,11 @@ func _place_player() -> void:
 	player.global_position = p + Vector3(0.0, 0.1, 0.0)
 	iso_camera.snap()
 	orbit_camera.snap()
+	# el compañero aparece al lado del jugador
+	var cp: Vector3 = player.global_position + Vector3(-1.2, 0.0, 1.2)
+	if terrain != null:
+		cp.y = terrain.get_height_at(cp) + 0.1
+	companion.teleport_to(cp)
 
 
 func _apply_camera() -> void:

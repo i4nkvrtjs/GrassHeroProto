@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="DialogueData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="DialogueData" load_steps=2 format=3 uid="uid://c86hmem5u6htg"]
 
-[ext_resource type="Script" path="res://dialogue_data.gd" id="1_dlg"]
+[ext_resource type="Script" uid="uid://jlc3nm7i2d60" path="res://dialogue_data.gd" id="1_dlg"]
 
 [resource]
 script = ExtResource("1_dlg")
@@ -11,5 +11,5 @@ Estos árboles crecieron sobre lo que fue una calle.
 # Tú
 ¿Qué pasó con el pueblo?
 # Anciano
-Eso tendrás que averiguarlo por tu cuenta. Pero ten cuidado cuando oscurezca."
+Eso tendrás que averiguarlo por tu cuenta. "
 text_file = ""

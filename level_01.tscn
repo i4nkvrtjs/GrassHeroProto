@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://qkssnovob1yd" path="res://water.gd" id="4_water"]
 [ext_resource type="Script" uid="uid://c3nu10a1awn1q" path="res://building_marker.gd" id="5_marker"]
 [ext_resource type="PackedScene" uid="uid://crf2o7a5uylcu" path="res://building.tscn" id="6_building"]
-[ext_resource type="Resource" path="res://dialogue_house1.tres" id="7_d1"]
+[ext_resource type="Resource" uid="uid://c86hmem5u6htg" path="res://dialogue_house1.tres" id="7_d1"]
 [ext_resource type="Resource" path="res://dialogue_house2.tres" id="8_d2"]
 [ext_resource type="Resource" path="res://dialogue_house3.tres" id="9_d3"]
 [ext_resource type="Script" uid="uid://d0es1i6hah22w" path="res://forest_spawner.gd" id="10_forest"]
@@ -72,7 +72,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1.2, 6)
 [node name="Forest" type="Node3D" parent="."]
 script = ExtResource("10_forest")
 tree_scene = ExtResource("11_pl2qr")
+count = 5000
+min_spacing = 0.3
+scale_range = Vector2(2.5, 3)
 extra_trees = Array[Resource]([ExtResource("12_rule")])
+max_slope_degrees = 70.0
 
 [node name="Trees" type="Node3D" parent="."]
 

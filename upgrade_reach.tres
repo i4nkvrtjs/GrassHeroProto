@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3 uid="uid://che172ti36782"]
 
-[ext_resource type="Script" path="res://upgrade_data.gd" id="1_up"]
+[ext_resource type="Script" uid="uid://d3milph0biehu" path="res://upgrade_data.gd" id="1_up"]
 [ext_resource type="Resource" path="res://wood.tres" id="2_wood"]
 
 [resource]
@@ -8,8 +8,8 @@ script = ExtResource("1_up")
 id = &"reach"
 display_name = "Alcance de la espada"
 stat = &"attack_reach"
-amount_per_level = 0.15
-max_level = 8
+amount_per_level = 0.25
+max_level = 15
 base_cost = 5
 cost_growth = 1.5
 cost_item = ExtResource("2_wood")

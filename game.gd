@@ -11,8 +11,11 @@ signal upgrade_bought(upgrade: Resource)
 @export var fade_time := 0.6
 ## Estadísticas iniciales (player_stats.tres). Se trabaja sobre una copia en memoria.
 @export var base_stats: Resource
+## Estadísticas iniciales del compañero (companion_stats.tres).
+@export var base_companion_stats: Resource
 
 var stats: Resource
+var companion_stats: Resource
 var stamina := 0.0
 var orbit_camera := true      # true = cámara orbital con mouse, false = cámara isométrica (tecla C)
 var levels: Dictionary = {}   # id de mejora -> nivel comprado
@@ -27,6 +30,9 @@ func _ready() -> void:
 	if base_stats == null:
 		base_stats = load("res://player_stats.tres")
 	stats = base_stats.duplicate()
+	if base_companion_stats == null:
+		base_companion_stats = load("res://companion_stats.tres")
+	companion_stats = base_companion_stats.duplicate()
 	# arranca en negro: el primer fundido destapa la escena ya armada
 	fade_rect.color.a = 1.0
 	_fade_in_when_ready()
@@ -60,6 +66,13 @@ func spend_stamina(amount: float = -1.0) -> bool:
 
 
 # ---------------------------------------------------------------- mejoras
+# Las estadísticas que modifica una mejora (jugador o compañero).
+func stats_for(upgrade: Resource) -> Resource:
+	if str(upgrade.target) == "companion":
+		return companion_stats
+	return stats
+
+
 func get_level(upgrade: Resource) -> int:
 	return int(levels.get(upgrade.id, 0))
 
@@ -89,8 +102,9 @@ func buy_upgrade(upgrade: Resource) -> bool:
 	levels[upgrade.id] = get_level(upgrade) + 1
 	var stat: StringName = upgrade.stat
 	var amount: float = upgrade.amount_per_level
-	var current: float = stats.get(stat)
-	stats.set(stat, current + amount)
+	var target_stats := stats_for(upgrade)
+	var current: float = target_stats.get(stat)
+	target_stats.set(stat, current + amount)
 	var maximum: float = stats.max_stamina
 	stats_changed.emit()
 	stamina_changed.emit(stamina, maximum)

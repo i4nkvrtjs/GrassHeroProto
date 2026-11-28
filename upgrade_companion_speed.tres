@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://upgrade_data.gd" id="1_up"]
+[ext_resource type="Resource" path="res://wood.tres" id="2_wood"]
+
+[resource]
+script = ExtResource("1_up")
+id = &"companion_speed"
+display_name = "Velocidad del compañero"
+stat = &"move_speed"
+target = "companion"
+amount_per_level = 0.4
+max_level = 8
+base_cost = 4
+cost_growth = 1.4
+cost_item = ExtResource("2_wood")

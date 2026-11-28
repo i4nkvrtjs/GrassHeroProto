@@ -7,6 +7,8 @@ extends Resource
 @export var display_name := "Mejora"
 ## Nombre de la propiedad de PlayerStats que modifica (ej: max_stamina, attack_reach, move_speed).
 @export var stat: StringName = &"max_stamina"
+## A quién modifica: el jugador (Game.stats) o el compañero (Game.companion_stats).
+@export_enum("player", "companion") var target: String = "player"
 @export var amount_per_level := 1.0
 ## 0 = sin límite de niveles.
 @export var max_level := 5

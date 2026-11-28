@@ -4,9 +4,12 @@ extends Control
 
 signal closed
 
+## Título que se muestra arriba.
+@export var title := "Mejoras"
 @export var row_scene: PackedScene
 @export var upgrades: Array[Resource] = []
 
+@onready var title_label: Label = $Panel/Margin/VBox/Title
 @onready var rows: VBoxContainer = $Panel/Margin/VBox/Rows
 @onready var resources_label: Label = $Panel/Margin/VBox/Resources
 @onready var close_button: Button = $Panel/Margin/VBox/Buttons/CloseButton
@@ -15,6 +18,7 @@ var _rows: Array = []
 
 
 func _ready() -> void:
+	title_label.text = title
 	for u in upgrades:
 		var row := row_scene.instantiate()
 		rows.add_child(row)

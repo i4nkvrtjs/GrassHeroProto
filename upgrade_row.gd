@@ -23,7 +23,7 @@ func refresh() -> void:
 	var max_level: int = upgrade.max_level
 	var amount: float = upgrade.amount_per_level
 	var stat: StringName = upgrade.stat
-	var current: float = Game.stats.get(stat)
+	var current: float = Game.stats_for(upgrade).get(stat)
 	var level_text := "nv. %d" % lvl
 	if max_level > 0:
 		level_text += " / %d" % max_level
