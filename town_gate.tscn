@@ -1,0 +1,52 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://town_gate.gd" id="1_gate"]
+[ext_resource type="Shader" path="res://cutout.gdshader" id="2_cutout"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_stone"]
+shader = ExtResource("2_cutout")
+shader_parameter/albedo = Color(0.62, 0.6, 0.56, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar"]
+material = SubResource("ShaderMaterial_stone")
+size = Vector3(0.6, 3.4, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lintel"]
+material = SubResource("ShaderMaterial_stone")
+size = Vector3(4.2, 0.5, 0.7)
+
+[sub_resource type="PrismMesh" id="PrismMesh_cap"]
+material = SubResource("ShaderMaterial_stone")
+size = Vector3(4.6, 0.6, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pillar"]
+size = Vector3(0.6, 3.4, 0.6)
+
+[node name="TownGate" type="StaticBody3D" groups=["terrain_flatten"]]
+collision_layer = 17
+script = ExtResource("1_gate")
+wall_material = SubResource("ShaderMaterial_stone")
+
+[node name="PillarL" type="MeshInstance3D" parent="."]
+position = Vector3(-1.8, 1.5, 0)
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="PillarLShape" type="CollisionShape3D" parent="."]
+position = Vector3(-1.8, 1.5, 0)
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="PillarR" type="MeshInstance3D" parent="."]
+position = Vector3(1.8, 1.5, 0)
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="PillarRShape" type="CollisionShape3D" parent="."]
+position = Vector3(1.8, 1.5, 0)
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="Lintel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.45, 0)
+mesh = SubResource("BoxMesh_lintel")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.0, 0)
+mesh = SubResource("PrismMesh_cap")

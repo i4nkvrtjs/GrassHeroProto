@@ -14,6 +14,8 @@ extends CharacterBody3D
 
 signal hit_landed(count: int)
 
+const AttackUtil := preload("res://attack_util.gd")
+
 @export var accel := 45.0
 @export var gravity := 25.0
 @export var turn_speed := 16.0
@@ -219,6 +221,15 @@ func _out_of_stamina() -> void:
 	Game.go_to_camp()
 
 
+# true si no hay una pared (edificio, arco) entre el jugador y el árbol. Se revisa desde el cuerpo
+# y desde el pivote de la espada, así que un golpe no puede pasar por encima ni por el borde de una pared.
+func _line_clear_to(t: Node3D) -> bool:
+	var target := t.global_position + Vector3(0.0, 0.5, 0.0)
+	if not AttackUtil.line_clear(self, global_position + Vector3(0.0, 0.5, 0.0), target):
+		return false
+	return AttackUtil.line_clear(self, sword_pivot.global_position, target)
+
+
 # Aplica un golpe a un árbol. Los árboles de varios golpes usan hit(); los demás, cut().
 func _hit_target(t: Node3D, dir: Vector3, damage: float) -> void:
 	if t.has_method("hit"):
@@ -285,6 +296,8 @@ func _hit_cone() -> void:
 			var margin := asin(clampf(hit_tolerance / dist, 0.0, 1.0))
 			if acos(clampf(fwd.dot(dir), -1.0, 1.0)) > half + margin:
 				continue
+		if not _line_clear_to(t):
+			continue
 		_hit_target(t, dir, damage)
 		count += 1
 	if count > 0:
@@ -345,6 +358,8 @@ func _check_slash() -> void:
 		var d := t.global_position - global_position
 		d.y = 0.0
 		var dir: Vector3 = d.normalized() if d.length() > 0.001 else -visual.global_transform.basis.z
+		if not _line_clear_to(t):
+			continue
 		_hit_ids[t.get_instance_id()] = true
 		_hit_target(t, dir, damage)
 		count += 1

@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://upgrade_stamina.tres" id="3_stamina"]
 [ext_resource type="Resource" path="res://upgrade_reach.tres" id="4_reach"]
 [ext_resource type="Resource" path="res://upgrade_damage.tres" id="5_damage"]
+[ext_resource type="Resource" path="res://upgrade_pickup.tres" id="6_pickup"]
 
 [node name="UpgradePanel" type="Control"]
 layout_mode = 3
@@ -15,7 +16,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_panel")
 row_scene = ExtResource("2_row")
-upgrades = Array[Resource]([ExtResource("3_stamina"), ExtResource("4_reach"), ExtResource("5_damage")])
+upgrades = Array[Resource]([ExtResource("3_stamina"), ExtResource("4_reach"), ExtResource("5_damage"), ExtResource("6_pickup")])
 
 [node name="Dim" type="ColorRect" parent="."]
 layout_mode = 1

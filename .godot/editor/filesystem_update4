@@ -16,3 +16,17 @@ res://main.gd
 res://upgrade_data.gd
 res://upgrade_panel.gd
 res://upgrade_row.gd
+res://tree_rule_big.tres
+res://orbit_camera.gd
+res://companion_stats.tres
+res://companion.tscn
+res://item_data.gd
+res://wood.tres
+res://companion.gd
+res://companion_stats.gd
+res://cuttable_tree.gd
+res://resource_popup.gd
+res://resource_popup.tscn
+res://player_stats.gd
+res://building.tscn
+res://player.gd

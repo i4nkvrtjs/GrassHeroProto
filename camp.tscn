@@ -7,7 +7,7 @@
 [ext_resource type="Script" uid="uid://cnr5uyjstakvp" path="res://interaction_point.gd" id="5_point"]
 [ext_resource type="PackedScene" path="res://upgrade_panel.tscn" id="6_panel"]
 [ext_resource type="Script" uid="uid://rd4y480qbsyv" path="res://circle_wall.gd" id="7_wall"]
-[ext_resource type="PackedScene" path="res://companion.tscn" id="8_comp"]
+[ext_resource type="PackedScene" uid="uid://wrpjsf0h3no4" path="res://companion.tscn" id="8_comp"]
 [ext_resource type="Resource" path="res://upgrade_companion_speed.tres" id="9_cspeed"]
 [ext_resource type="Resource" path="res://upgrade_companion_damage.tres" id="10_cdmg"]
 

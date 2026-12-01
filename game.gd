@@ -125,6 +125,7 @@ func change_scene(path: String) -> void:
 	if _changing:
 		return
 	_changing = true
+	get_tree().call_group("resource_drop", "collect_now")   # no perder los recursos que quedaron en el suelo
 	var out := create_tween()
 	out.tween_property(fade_rect, "color:a", 1.0, fade_time)
 	await out.finished

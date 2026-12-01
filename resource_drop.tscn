@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resource_drop.gd" id="1_drop"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_fallback"]
+size = Vector3(0.2, 0.2, 0.2)
+
+[node name="ResourceDrop" type="Node3D" groups=["resource_drop"]]
+script = ExtResource("1_drop")
+
+[node name="Sprite" type="Sprite3D" parent="."]
+position = Vector3(0, 0.25, 0)
+pixel_size = 0.012
+billboard = 1
+no_depth_test = true
+texture_filter = 0
+
+[node name="Fallback" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("BoxMesh_fallback")

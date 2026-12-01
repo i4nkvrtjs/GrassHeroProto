@@ -29,5 +29,9 @@ extends Resource
 ## El ataque especial pega con attack_damage multiplicado por esto.
 @export var special_damage_multiplier := 2.0
 
+@export_group("Recolección")
+## Distancia en metros a la que el jugador atrae los recursos que quedaron en el suelo.
+@export var pickup_range := 1.2
+
 @export_group("Movimiento")
 @export var move_speed := 4.6

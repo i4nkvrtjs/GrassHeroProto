@@ -52,6 +52,10 @@ extends StaticBody3D
 @export_group("Recurso")
 @export var drop_item: Resource        # un ItemData (por ejemplo wood.tres)
 @export var drop_amount := 1
+## Tope de objetos que caen por corte. Si la cantidad es mayor, se agrupan (cada objeto vale más de 1).
+@export var max_drops := 6
+
+const DROP_SCENE := preload("res://resource_drop.tscn")
 
 var health := 1.0
 var is_cut := false
@@ -138,6 +142,24 @@ func hit(dir_world: Vector3, damage: float = 1.0) -> bool:
 	return false
 
 
+# Suelta el recurso al suelo: objetos visibles que el jugador recoge acercándose.
+# El pop-up "+N" aparece recién al recogerlos (ver resource_drop.gd).
+func _spawn_drops(amount: int, base_pos: Vector3 = Vector3.INF) -> void:
+	if drop_item == null or amount <= 0:
+		return
+	var root := get_tree().current_scene
+	if root == null:
+		return
+	var origin := global_position if base_pos == Vector3.INF else base_pos
+	var n := mini(amount, maxi(max_drops, 1))
+	var per: int = amount / n
+	var extra: int = amount - per * n   # el resto se reparte en los primeros objetos
+	for i in n:
+		var d := DROP_SCENE.instantiate() as Node3D
+		root.add_child(d)
+		d.setup(drop_item, per + (1 if i < extra else 0), origin)
+
+
 # ---------------------------------------------------------------- golpe sin cortar
 func _detach_ready_parts(d: Vector3) -> void:
 	var n := _parts.size()
@@ -152,7 +174,7 @@ func _detach_ready_parts(d: Vector3) -> void:
 func _detach_part(part: Node3D, d: Vector3) -> void:
 	part.reparent(model)   # conserva su posición en el mundo y se independiza de la mitad de arriba
 	if drop_item != null and part_drop_amount > 0:
-		Inventory.add(drop_item, part_drop_amount)
+		_spawn_drops(part_drop_amount, Vector3(part.global_position.x, global_position.y, part.global_position.z))
 
 	var dir := d.rotated(Vector3.UP, randf_range(-0.7, 0.7))
 	var start := part.position
@@ -186,8 +208,7 @@ func _shake(d: Vector3) -> void:
 func _do_cut(d: Vector3) -> void:
 	is_cut = true
 	remove_from_group("cuttable")
-	if drop_item != null:
-		Inventory.add(drop_item, drop_amount)
+	_spawn_drops(drop_amount)
 	collision.set_deferred("disabled", true)
 	if _shake_tween != null:
 		_shake_tween.kill()

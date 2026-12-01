@@ -26,3 +26,5 @@ extends Resource
 @export var leash_radius := 11.0
 ## Si queda más lejos que esto del jugador (o trabado), reaparece a su lado.
 @export var teleport_distance := 18.0
+## Si el jugador pasa este tiempo (segundos) sin cortar nada, el compañero deja de cortar y vuelve a su lado.
+@export var work_timeout := 3.0

@@ -8,5 +8,5 @@ script = ExtResource("1_rule")
 scene = ExtResource("2_scene")
 count = 200
 spacing = 0.7
-scale_range = Vector2(0.9, 1)
+scale_range = Vector2(2, 2)
 max_slope = -1.0

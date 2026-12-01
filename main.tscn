@@ -5,8 +5,8 @@
 [ext_resource type="Script" uid="uid://c8u8ktqr8y75d" path="res://follow_camera.gd" id="5_cam"]
 [ext_resource type="PackedScene" path="res://stamina_bar.tscn" id="7_stamina"]
 [ext_resource type="Script" uid="uid://c4d1aqfsmi8d" path="res://orbit_camera.gd" id="8_orbit"]
-[ext_resource type="PackedScene" uid="uid://c4q8dgbogn7bq" path="res://level_01.tscn" id="9_level"]
-[ext_resource type="PackedScene" path="res://companion.tscn" id="10_comp"]
+[ext_resource type="PackedScene" uid="uid://bepne8qv5tfj8" path="res://level_01.tscn" id="9_level"]
+[ext_resource type="PackedScene" uid="uid://wrpjsf0h3no4" path="res://companion.tscn" id="10_comp"]
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
@@ -48,6 +48,9 @@ fov = 55.0
 near = 0.1
 far = 100.0
 script = ExtResource("8_orbit")
+min_pitch = -40.894
+max_pitch = -53.848
+limit_height = true
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

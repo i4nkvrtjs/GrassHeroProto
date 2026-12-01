@@ -1,0 +1,21 @@
+[gd_scene load_steps=2 format=3 uid="uid://c17bly1fnyyx5"]
+
+[ext_resource type="Script" uid="uid://j7dtvh225yve" path="res://resource_popup.gd" id="1_popup"]
+
+[node name="ResourcePopup" type="Node3D"]
+script = ExtResource("1_popup")
+
+[node name="Icon" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.26, 0, 0)
+pixel_size = 0.012
+billboard = 1
+no_depth_test = true
+texture_filter = 0
+
+[node name="Amount" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.95, 0.6, 1)
+text = "+1"
+font_size = 64

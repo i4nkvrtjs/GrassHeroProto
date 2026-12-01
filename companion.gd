@@ -4,12 +4,19 @@ extends CharacterBody3D
 ## viven en companion.tscn; es la misma estructura que el jugador, así que se puede reemplazar el modelo igual.
 ##
 ## COMPORTAMIENTO
+##  - Solo corta mientras el jugador esté cortando: si el jugador pasa work_timeout segundos (3) sin pegarle
+##    a nada, el compañero deja lo que hacía y se coloca cerca del jugador. Al volver a cortar el jugador, retoma.
 ##  - Si hay árboles cerca, elige el más cercano (hasta search_radius, sin alejarse más de leash_radius
-##    del jugador), camina hacia él y ataca cuando tiene algo cortable adelante, al alcance.
+##    del jugador) y camina hacia él.
+##  - SOLO ATACA cuando el tajo va a pegarle de verdad: usa exactamente la misma geometría que el golpe
+##    (pivote de la espada, alcance y arco del tajo), así nunca "golpea al aire".
+##  - Seguro: si dos tajos seguidos no le pegan a nada, descarta ese objetivo un rato y busca otro.
 ##  - Como no puede esquivar el bosque denso, si algo le tapa el camino lo corta.
-##  - Sin nada que cortar, se queda cerca del jugador (follow_distance) y deambula un poco.
+##  - Sin trabajo, se queda cerca del jugador (follow_distance) y deambula un poco.
 ##  - Si queda muy lejos o trabado, reaparece al lado del jugador.
 ## Sus cortes dan recursos al inventario, igual que los del jugador.
+
+const AttackUtil := preload("res://attack_util.gd")
 
 @export var accel := 35.0
 @export var gravity := 25.0
@@ -31,15 +38,19 @@ var slashing := false
 
 var _reach := 0.6
 var _prev_swing := 0.0
+var _swing_min := -1.92            # arco del tajo (se lee de la animación "attack")
+var _swing_max := 1.75
 var _blade_base := 0.11
 var _blade_mesh_len := 0.0
 var _target: Node3D
 var _player: Node3D
 var _time := 0.0
+var _last_player_hit := -1.0e9     # cuándo fue la última vez que el jugador le pegó a algo
 var _retarget_timer := 0.0
-var _front_timer := 0.0
 var _cooldown := 0.0
 var _stuck_time := 0.0
+var _miss_count := 0               # tajos seguidos que no le pegaron a nada
+var _swing_hit := false
 var _wander_timer := 0.0
 var _wander_goal := Vector3.ZERO
 var _face_dir := Vector3(0.0, 0.0, -1.0)
@@ -70,9 +81,28 @@ func _ready() -> void:
 	_query.shape = _query_shape
 	_query.collision_mask = 2
 
+	_read_swing_arc()
 	_apply_stats()
 	Game.stats_changed.connect(_apply_stats)
 	anim.animation_finished.connect(_on_animation_finished)
+
+
+# Lee de la animación "attack" cuánto gira la hoja (mínimo y máximo de la rotación en Y).
+func _read_swing_arc() -> void:
+	var a := anim.get_animation("attack")
+	if a == null:
+		return
+	var tr := a.find_track(^"Visual/SwordPivot:rotation", Animation.TYPE_VALUE)
+	if tr < 0:
+		return
+	var lo := INF
+	var hi := -INF
+	for k in a.track_get_key_count(tr):
+		var v: Vector3 = a.track_get_key_value(tr, k)
+		lo = minf(lo, v.y)
+		hi = maxf(hi, v.y)
+	_swing_min = lo
+	_swing_max = hi
 
 
 # Aplica alcance y velocidad de ataque. Se vuelve a llamar cuando se compra una mejora.
@@ -113,8 +143,49 @@ func _teleport_near_player() -> void:
 	teleport_to(p)
 
 
+# true si no hay una pared (edificio, arco) entre el compañero y el árbol.
+func _line_clear_to(t: Node3D) -> bool:
+	var target := t.global_position + Vector3(0.0, 0.5, 0.0)
+	if not AttackUtil.line_clear(self, global_position + Vector3(0.0, 0.5, 0.0), target):
+		return false
+	return AttackUtil.line_clear(self, sword_pivot.global_position, target)
+
+
 func _flat_dist(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+func _on_player_hit(_count: int) -> void:
+	_last_player_hit = _time
+
+
+# ---------------------------------------------------------------- geometría del tajo
+# ¿Le va a pegar el tajo a este árbol desde donde está parado y hacia donde mira?
+# Es la MISMA cuenta que hace _check_slash (pivote de la espada, alcance y arco), con el arco achicado
+# unos grados de cada lado para tener margen. Por eso nunca decide atacar algo que el tajo no alcanza.
+func _would_hit(t: Node3D) -> bool:
+	var v := visual.global_transform.affine_inverse() * t.global_position - sword_pivot.position
+	v.y = 0.0
+	var dist := v.length()
+	if dist > _reach + hit_tolerance:
+		return false
+	var margin := PI
+	if dist > hit_tolerance:
+		margin = asin(clampf(hit_tolerance / dist, 0.0, 1.0))
+	var ang := atan2(-v.x, -v.z)
+	var in_arc := ang >= _swing_min + 0.17 - margin and ang <= _swing_max - 0.17 + margin
+	return in_arc and _line_clear_to(t)
+
+
+# ¿Hay algún árbol cortable que el tajo alcance desde acá? (para abrirse camino)
+func _any_hittable() -> bool:
+	_query_shape.radius = _reach + hit_tolerance + sword_pivot.position.length() + 0.3
+	_query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0.0, 0.3, 0.0))
+	for h in get_world_3d().direct_space_state.intersect_shape(_query, 48):
+		var t := h["collider"] as Node3D
+		if t != null and t.has_method("hit") and _would_hit(t):
+			return true
+	return false
 
 
 # ---------------------------------------------------------------- decisiones
@@ -137,6 +208,8 @@ func _pick_target() -> void:
 				continue
 			if _player != null and _flat_dist(t.global_position, _player.global_position) > leash:
 				continue
+			if not _line_clear_to(t):
+				continue   # detrás de una pared: no es un objetivo
 			var d := _flat_dist(t.global_position, global_position)
 			if d < best_d:
 				best_d = d
@@ -146,57 +219,56 @@ func _pick_target() -> void:
 			return
 
 
-# ¿Hay algo cortable al frente y al alcance de la espada?
-func _tree_in_front(reach: float) -> bool:
-	var fwd := -visual.global_transform.basis.z
-	fwd.y = 0.0
-	fwd = fwd.normalized()
-	_query_shape.radius = reach + 0.35
-	_query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0.0, 0.3, 0.0))
-	for h in get_world_3d().direct_space_state.intersect_shape(_query, 32):
-		var t := h["collider"] as Node3D
-		if t == null or not t.has_method("hit"):
-			continue
-		var d := t.global_position - global_position
-		d.y = 0.0
-		var dist := d.length()
-		if dist < 0.01 or fwd.dot(d / dist) > 0.5:   # dentro de unos 60 grados al frente
-			return true
-	return false
-
-
 # Devuelve hacia dónde moverse (o cero). Puede arrancar un ataque.
 func _think(delta: float) -> Vector3:
 	var s: Resource = Game.companion_stats
-	var reach: float = s.attack_reach
 	var follow: float = s.follow_distance
 	var tele: float = s.teleport_distance
+	var timeout: float = s.work_timeout
+	var move_speed: float = s.move_speed
 
+	# solo trabaja mientras el jugador esté cortando
+	var working := autonomous and (_time - _last_player_hit) <= timeout
+	if not working:
+		_target = null
 	if _target != null and not is_instance_valid(_target):
 		_target = null
 	if _target != null and bool(_target.get("is_cut")):
 		_target = null
 
-	if autonomous:
+	if working:
 		_retarget_timer -= delta
 		if _target == null and _retarget_timer <= 0.0:
 			_retarget_timer = 0.5
 			_pick_target()
 
-	var goal := Vector3.ZERO
-	var has_goal := false
-	var stop_dist := 0.2
+	var dir := Vector3.ZERO
 	if _target != null:
-		goal = _target.global_position
-		has_goal = true
-		stop_dist = reach + 0.2
+		var to := _target.global_position - global_position
+		to.y = 0.0
+		var dist := to.length()
+		if dist > 0.001:
+			_face_dir = to / dist
+		if _would_hit(_target):
+			# al alcance del tajo: se queda parado y ataca apenas puede
+			if _cooldown <= 0.0:
+				_start_attack()
+			return Vector3.ZERO
+		dir = _face_dir
+		# trabado contra algo que no es el objetivo: lo corta para abrirse camino
+		if _stuck_time > 0.5 and _cooldown <= 0.0 and _any_hittable():
+			_start_attack()
+			return Vector3.ZERO
 	elif _player != null:
 		var dp := _flat_dist(global_position, _player.global_position)
 		if dp > tele:
 			_teleport_near_player()
 			return Vector3.ZERO
-		if dp > follow + 1.5:
-			goal = _player.global_position
+		var goal := Vector3.ZERO
+		var has_goal := false
+		var stop_dist := 0.3
+		if dp > follow + 1.0:
+			goal = _player.global_position      # se coloca cerca del jugador
 			has_goal = true
 			stop_dist = follow
 		else:
@@ -207,31 +279,16 @@ func _think(delta: float) -> Vector3:
 				_wander_goal = _player.global_position + off
 			goal = _wander_goal
 			has_goal = true
-			stop_dist = 0.3
-
-	var dir := Vector3.ZERO
-	if has_goal:
-		var to := goal - global_position
-		to.y = 0.0
-		var dist := to.length()
-		if dist > stop_dist:
-			dir = to / dist
-			_face_dir = dir
-		elif _target != null and dist > 0.001:
-			_face_dir = to / dist   # llegó: mira al árbol
-
-	# atacar: con un objetivo, o si está trabado contra algo cortable
-	if autonomous and _cooldown <= 0.0 and (_target != null or _stuck_time > 0.5):
-		_front_timer -= delta
-		if _front_timer <= 0.0:
-			_front_timer = 0.1
-			if _tree_in_front(reach):
-				_start_attack()
-				return Vector3.ZERO
+		if has_goal:
+			var to2 := goal - global_position
+			to2.y = 0.0
+			var d2 := to2.length()
+			if d2 > stop_dist:
+				dir = to2 / d2
+				_face_dir = dir
 
 	# detección de atasco
 	var speed2d := Vector2(velocity.x, velocity.z).length()
-	var move_speed: float = s.move_speed
 	if dir != Vector3.ZERO and speed2d < move_speed * 0.25:
 		_stuck_time += delta
 	else:
@@ -250,6 +307,7 @@ func _think(delta: float) -> Vector3:
 # ---------------------------------------------------------------- ataque (igual que el del jugador)
 func _start_attack() -> void:
 	attacking = true
+	_swing_hit = false
 	velocity.x = 0.0
 	velocity.z = 0.0
 	anim.play("attack")
@@ -259,6 +317,16 @@ func _on_animation_finished(_anim_name: StringName) -> void:
 	attacking = false
 	slashing = false
 	_cooldown = float(Game.companion_stats.attack_cooldown)
+	# seguro: si el tajo no le pegó a nada, cuenta; a los dos seguidos descarta el objetivo
+	if _swing_hit:
+		_miss_count = 0
+	else:
+		_miss_count += 1
+		if _miss_count >= 2:
+			_miss_count = 0
+			if _target != null and is_instance_valid(_target):
+				_ignored[_target.get_instance_id()] = _time + 8.0
+			_target = null
 
 
 # Los llama la animación "attack" (pistas de método), en los mismos instantes que la estela.
@@ -309,7 +377,10 @@ func _check_slash() -> void:
 		var d := t.global_position - global_position
 		d.y = 0.0
 		var dir: Vector3 = d.normalized() if d.length() > 0.001 else -visual.global_transform.basis.z
+		if not _line_clear_to(t):
+			continue
 		_hit_ids[t.get_instance_id()] = true
+		_swing_hit = true
 		t.hit(dir, damage)
 
 
@@ -322,6 +393,8 @@ func _physics_process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group("player") as Node3D
 		if _player != null:
 			add_collision_exception_with(_player)
+			if _player.has_signal("hit_landed"):
+				_player.connect("hit_landed", _on_player_hit)
 
 	var dir := Vector3.ZERO
 	if not attacking:

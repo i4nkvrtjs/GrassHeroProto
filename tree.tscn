@@ -1,7 +1,7 @@
 [gd_scene load_steps=12 format=3 uid="uid://di7b2xcand11f"]
 
 [ext_resource type="Script" uid="uid://dsdb030lgb348" path="res://cuttable_tree.gd" id="1_tree"]
-[ext_resource type="Resource" path="res://wood.tres" id="2_wood"]
+[ext_resource type="Resource" uid="uid://d1fs4ue0m0qi5" path="res://wood.tres" id="2_wood"]
 [ext_resource type="Shader" uid="uid://cua5hdlpwgiv0" path="res://cutout.gdshader" id="3_cutout"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_trunk"]

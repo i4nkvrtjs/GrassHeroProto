@@ -1,6 +1,6 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3 uid="uid://wrpjsf0h3no4"]
 
-[ext_resource type="Script" path="res://companion.gd" id="1_comp"]
+[ext_resource type="Script" uid="uid://dgkj2xyxmuaap" path="res://companion.gd" id="1_comp"]
 [ext_resource type="PackedScene" path="res://sword_trail.tscn" id="2_trail"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_comp"]
@@ -9,24 +9,7 @@ height = 0.8
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
 albedo_color = Color(0.55, 0.36, 0.2, 1)
-roughness = 1.0
 metallic_specular = 0.0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dark"]
-albedo_color = Color(0.15, 0.1, 0.08, 1)
-roughness = 0.7
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blade"]
-albedo_color = Color(0.85, 0.9, 0.95, 1)
-roughness = 0.4
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guard"]
-albedo_color = Color(0.75, 0.55, 0.2, 1)
-roughness = 0.7
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_handle"]
-albedo_color = Color(0.4, 0.25, 0.15, 1)
-roughness = 1.0
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
 material = SubResource("StandardMaterial3D_body")
@@ -34,6 +17,10 @@ radius = 0.22
 height = 0.8
 radial_segments = 24
 rings = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dark"]
+albedo_color = Color(0.15, 0.1, 0.08, 1)
+roughness = 0.7
 
 [sub_resource type="BoxMesh" id="BoxMesh_front"]
 material = SubResource("StandardMaterial3D_dark")
@@ -43,13 +30,24 @@ size = Vector3(0.22, 0.1, 0.12)
 material = SubResource("StandardMaterial3D_dark")
 size = Vector3(0.26, 0.04, 0.32)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blade"]
+albedo_color = Color(0.85, 0.9, 0.95, 1)
+roughness = 0.4
+
 [sub_resource type="BoxMesh" id="BoxMesh_blade"]
 material = SubResource("StandardMaterial3D_blade")
 size = Vector3(0.07, 0.025, 0.62)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guard"]
+albedo_color = Color(0.75, 0.55, 0.2, 1)
+roughness = 0.7
+
 [sub_resource type="BoxMesh" id="BoxMesh_guard"]
 material = SubResource("StandardMaterial3D_guard")
 size = Vector3(0.22, 0.03, 0.045)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_handle"]
+albedo_color = Color(0.4, 0.25, 0.15, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_handle"]
 material = SubResource("StandardMaterial3D_handle")
@@ -122,7 +120,7 @@ collision_layer = 8
 script = ExtResource("1_comp")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 shape = SubResource("CapsuleShape3D_comp")
 
 [node name="Visual" type="Node3D" parent="."]
@@ -130,42 +128,41 @@ shape = SubResource("CapsuleShape3D_comp")
 [node name="Model" type="Node3D" parent="Visual"]
 
 [node name="Body" type="MeshInstance3D" parent="Visual/Model"]
-position = Vector3(0, 0.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 mesh = SubResource("CapsuleMesh_body")
 
 [node name="Front" type="MeshInstance3D" parent="Visual/Model"]
-position = Vector3(0, 0.55, -0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -0.2)
 mesh = SubResource("BoxMesh_front")
 
 [node name="Tail" type="MeshInstance3D" parent="Visual/Model"]
-position = Vector3(0, 0.12, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.3)
 mesh = SubResource("BoxMesh_tail")
 
 [node name="SwordPivot" type="Node3D" parent="Visual"]
-position = Vector3(0.32, 0.4, 0)
-rotation = Vector3(-1.2217, -0.1396, 0)
+transform = Transform3D(0.990272, 0.130754, -0.0475951, 0, 0.342049, 0.939682, 0.139147, -0.930541, 0.338721, 0.32, 0.4, 0)
 
 [node name="Blade" type="MeshInstance3D" parent="Visual/SwordPivot"]
-position = Vector3(0, 0, -0.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.42)
 mesh = SubResource("BoxMesh_blade")
 
 [node name="Guard" type="MeshInstance3D" parent="Visual/SwordPivot"]
-position = Vector3(0, 0, -0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1)
 mesh = SubResource("BoxMesh_guard")
 
 [node name="Handle" type="MeshInstance3D" parent="Visual/SwordPivot"]
 mesh = SubResource("BoxMesh_handle")
 
 [node name="TrailBase" type="Marker3D" parent="Visual/SwordPivot"]
-position = Vector3(0, 0, -0.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.15)
 
 [node name="TrailTip" type="Marker3D" parent="Visual/SwordPivot"]
-position = Vector3(0, 0, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
 
 [node name="Trail" parent="Visual/SwordPivot" instance=ExtResource("2_trail")]
 color = Color(1, 0.85, 0.6, 0.75)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
-"": SubResource("AnimationLibrary_player")
+&"": SubResource("AnimationLibrary_player")
 }

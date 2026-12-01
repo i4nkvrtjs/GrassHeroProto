@@ -1,7 +1,7 @@
 [gd_scene load_steps=8 format=3 uid="uid://dgx208cbfrunj"]
 
 [ext_resource type="Script" uid="uid://dsdb030lgb348" path="res://cuttable_tree.gd" id="1_tree"]
-[ext_resource type="Resource" path="res://wood.tres" id="2_wood"]
+[ext_resource type="Resource" uid="uid://d1fs4ue0m0qi5" path="res://wood.tres" id="2_wood"]
 [ext_resource type="Shader" uid="uid://cua5hdlpwgiv0" path="res://cutout.gdshader" id="3_cutout"]
 [ext_resource type="ArrayMesh" uid="uid://ddbt7qwdnuevf" path="res://grass_lower.obj" id="4_lower"]
 [ext_resource type="ArrayMesh" uid="uid://esracdscqnad" path="res://grass_upper.obj" id="5_upper"]
