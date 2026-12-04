@@ -21,8 +21,15 @@ const POPUP_SCENE := preload("res://resource_popup.tscn")
 ## A qué distancia del jugador se considera recogido.
 @export var collect_distance := 0.4
 
-var item: Resource
-var amount := 1
+## Qué recurso es y cuánto vale. Los drops de los árboles se asignan por código; si colocás uno a mano
+## en el nivel (por ejemplo el cristal, crystal_drop.tscn) se asignan acá y queda quieto en el suelo.
+@export var item: Resource
+@export var amount := 1
+## true = al cambiar de escena se suma solo al inventario (así no se pierde lo que cayó de un árbol).
+## Los colocados a mano NO se suman solos: hay que ir a buscarlos.
+@export var collect_on_scene_change := true
+
+var _pickup_id := ""
 
 var _state := State.TOSS
 var _idle_time := 0.0
@@ -33,6 +40,25 @@ var _player: Node3D
 
 @onready var sprite: Sprite3D = $Sprite
 @onready var fallback: MeshInstance3D = $Fallback
+
+
+func _ready() -> void:
+	if item != null:
+		_placed_by_hand()
+
+
+# Colocado a mano en el nivel: queda quieto en el suelo y se puede recoger una sola vez por partida.
+func _placed_by_hand() -> void:
+	collect_on_scene_change = false
+	_pickup_id = str(get_path())
+	if Game.collected_pickups.has(_pickup_id):
+		queue_free()
+		return
+	_apply_visual()
+	var terrain = get_tree().get_first_node_in_group("terrain")
+	if terrain != null:
+		global_position.y = terrain.get_height_at(global_position)
+	_state = State.IDLE
 
 
 # Lo llama quien lo crea, justo después de agregarlo a la escena.
@@ -116,6 +142,8 @@ func _collect() -> void:
 		return
 	_done = true
 	Inventory.add(item, amount)
+	if _pickup_id != "":
+		Game.collected_pickups[_pickup_id] = true
 	var root := get_tree().current_scene
 	if root != null and _player != null:
 		var p := POPUP_SCENE.instantiate() as Node3D
@@ -127,7 +155,7 @@ func _collect() -> void:
 
 # Al cambiar de escena: se suma directo al inventario, sin pop-up, para no perder recursos.
 func collect_now() -> void:
-	if _done:
+	if _done or not collect_on_scene_change:
 		return
 	_done = true
 	Inventory.add(item, amount)

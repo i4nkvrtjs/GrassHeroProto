@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://bepne8qv5tfj8"]
+[gd_scene load_steps=19 format=3 uid="uid://bepne8qv5tfj8"]
 
 [ext_resource type="Script" uid="uid://ingyjgi3gu8a" path="res://terrain.gd" id="1_terrain"]
 [ext_resource type="Texture2D" uid="uid://btetab0evpjk4" path="res://level_01_heightmap.png" id="2_heightmap"]
@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" uid="uid://qmp3rvnuauso" path="res://tree_big.tscn" id="13_big"]
 [ext_resource type="PackedScene" path="res://bridge.tscn" id="14_bridge"]
 [ext_resource type="PackedScene" path="res://town_gate.tscn" id="15_gate"]
+[ext_resource type="PackedScene" path="res://tree_hard.tscn" id="16_ygp6w"]
+[ext_resource type="PackedScene" path="res://crystal_drop.tscn" id="17_xna0i"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
 render_priority = 0
@@ -85,3 +87,15 @@ max_slope_degrees = 70.0
 
 [node name="BigTreeDemo" parent="Trees" instance=ExtResource("13_big")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -3.5)
+
+[node name="TreeHard" parent="Trees" instance=ExtResource("16_ygp6w")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -12.5778, 0, 1.8366)
+
+[node name="TreeHard2" parent="Trees" instance=ExtResource("16_ygp6w")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -11.7626, 0, 1.8366)
+
+[node name="TreeHard3" parent="Trees" instance=ExtResource("16_ygp6w")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.889, 0, 1.8366)
+
+[node name="CrystalDrop" parent="Trees" instance=ExtResource("17_xna0i")]
+transform = Transform3D(0.681424, 0.731889, 0, -0.731889, 0.681424, 0, 0, 0, 1, -21.408, 4.51773, -7.28266)

@@ -17,6 +17,8 @@ extends Resource
 @export var attack_speed := 1.0
 ## Daño por golpe. Un árbol tiene "vida" (max_health): con daño 1 un árbol de 3 golpes necesita 3; con 3 o más, uno solo.
 @export var attack_damage := 1.0
+## Nivel de corte: qué árboles duros puede cortar. Un árbol con "Required Cut Level" mayor hace rebotar la espada.
+@export var cut_level := 0.0
 
 @export_group("Ataque especial")
 ## Mantener apretado el ataque este tiempo (segundos) dispara el ataque especial en cono.

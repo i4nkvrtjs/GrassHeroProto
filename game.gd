@@ -19,6 +19,9 @@ var companion_stats: Resource
 var stamina := 0.0
 var orbit_camera := true      # true = cámara orbital con mouse, false = cámara isométrica (tecla C)
 var levels: Dictionary = {}   # id de mejora -> nivel comprado
+var maps: Dictionary = {}              # mapa de cada nivel explorado: clave de layout -> datos (ver map_recorder.gd)
+var current_map_key := ""
+var collected_pickups: Dictionary = {}   # recursos colocados a mano en el nivel que ya se recogieron
 var _changing := false
 var _loading := 0   # cuántos sistemas siguen armando la escena (ver begin_loading)
 
@@ -126,6 +129,7 @@ func change_scene(path: String) -> void:
 		return
 	_changing = true
 	get_tree().call_group("resource_drop", "collect_now")   # no perder los recursos que quedaron en el suelo
+	get_tree().call_group("map_recorder", "snapshot_pois")   # el mapa guarda cómo quedó el nivel
 	var out := create_tween()
 	out.tween_property(fade_rect, "color:a", 1.0, fade_time)
 	await out.finished

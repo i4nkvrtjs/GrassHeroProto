@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3 uid="uid://cbs01yrg8ioet"]
+[gd_scene load_steps=27 format=3 uid="uid://b86qxvahskchn"]
 
 [ext_resource type="Script" uid="uid://bow2cfywhmjm2" path="res://camp.gd" id="1_camp"]
 [ext_resource type="PackedScene" uid="uid://dv1vvflbpg88x" path="res://player.tscn" id="2_player"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://wrpjsf0h3no4" path="res://companion.tscn" id="8_comp"]
 [ext_resource type="Resource" path="res://upgrade_companion_speed.tres" id="9_cspeed"]
 [ext_resource type="Resource" path="res://upgrade_companion_damage.tres" id="10_cdmg"]
+[ext_resource type="PackedScene" path="res://map_panel.tscn" id="11_map"]
 
 [sub_resource type="Environment" id="Environment_camp"]
 background_mode = 1
@@ -83,6 +84,18 @@ albedo_color = Color(0.5, 0.9, 0.5, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_rune_comp"]
 material = SubResource("StandardMaterial3D_rune_comp")
+top_radius = 0.35
+bottom_radius = 0.35
+height = 0.05
+radial_segments = 16
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rune_map"]
+shading_mode = 0
+albedo_color = Color(0.8, 0.65, 1, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rune_map"]
+material = SubResource("StandardMaterial3D_rune_map")
 top_radius = 0.35
 bottom_radius = 0.35
 height = 0.05
@@ -170,6 +183,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_rune_comp")
 
+[node name="MapPoint" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, -1.8)
+script = ExtResource("5_point")
+prompt_text = "E: Mapa"
+
+[node name="Shape" type="CollisionShape3D" parent="MapPoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("SphereShape3D_point")
+
+[node name="Rune" type="MeshInstance3D" parent="MapPoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_rune_map")
+
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.05, 1.2)
 can_attack = false
@@ -224,3 +251,6 @@ visible = false
 visible = false
 title = "Mejoras del compañero"
 upgrades = Array[Resource]([ExtResource("9_cspeed"), ExtResource("10_cdmg")])
+
+[node name="MapPanel" parent="HUD" instance=ExtResource("11_map")]
+visible = false

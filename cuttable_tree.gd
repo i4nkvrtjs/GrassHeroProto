@@ -20,6 +20,9 @@ extends StaticBody3D
 @export var max_health := 1.0
 ## Cuánto se sacude (grados) al recibir un golpe que no lo corta.
 @export var shake_degrees := 6.0
+## Nivel de corte que necesita el jugador para poder cortarlo (ver "cut_level" en player_stats.gd).
+## 0 = cualquiera. Con un nivel mayor la espada rebota hasta que compre la mejora correspondiente.
+@export var required_cut_level := 0.0
 @export_group("Partes que se desprenden")
 ## Altura (en el espacio del modelo) a la que queda el centro de cada parte caída.
 @export var part_land_height := 0.2
@@ -56,6 +59,7 @@ extends StaticBody3D
 @export var max_drops := 6
 
 const DROP_SCENE := preload("res://resource_drop.tscn")
+const SPARK_SCENE := preload("res://hit_spark.tscn")
 
 var health := 1.0
 var is_cut := false
@@ -117,6 +121,28 @@ func make_leaf_material(color: Color) -> Material:
 			(mat as StandardMaterial3D).albedo_color = color
 		return mat
 	return null
+
+
+# ¿Alcanza este nivel de corte para cortarlo? (lo consultan el jugador y el compañero antes de pegar)
+func can_be_cut_by(level: float) -> bool:
+	return level >= required_cut_level
+
+
+# La espada rebotó: el árbol todavía no se puede cortar. Se sacude y salta una chispa.
+func on_blocked_hit(dir_world: Vector3) -> void:
+	if is_cut:
+		return
+	var d := model.global_transform.basis.inverse() * dir_world
+	d.y = 0.0
+	d = d.normalized() if d.length() > 0.001 else Vector3(0.0, 0.0, -1.0)
+	_shake(d)
+	var root := get_tree().current_scene
+	if root == null:
+		return
+	var spark := SPARK_SCENE.instantiate() as Node3D
+	root.add_child(spark)
+	spark.global_position = global_position + Vector3(0.0, 0.55, 0.0) - dir_world.normalized() * 0.3
+	get_tree().create_timer(1.0).timeout.connect(spark.queue_free)
 
 
 # Corta el árbol de un golpe, sin importar su vida.

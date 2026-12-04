@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://upgrade_data.gd" id="1_up"]
+[ext_resource type="Resource" path="res://crystal.tres" id="2_crystal"]
+
+[resource]
+script = ExtResource("1_up")
+id = &"crystal_blade"
+display_name = "Hoja de cristal"
+stat = &"cut_level"
+target = "player"
+amount_per_level = 1.0
+max_level = 1
+base_cost = 1
+cost_growth = 1.0
+cost_item = ExtResource("2_crystal")

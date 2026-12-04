@@ -16,6 +16,8 @@ extends Resource
 @export var attack_speed := 0.6
 ## Pausa entre un ataque y el siguiente, en segundos.
 @export var attack_cooldown := 0.8
+## Nivel de corte del compañero (ver player_stats.gd). 0 = no puede cortar árboles duros.
+@export var cut_level := 0.0
 
 @export_group("Comportamiento")
 ## A qué distancia del jugador se queda cuando no tiene nada que cortar.

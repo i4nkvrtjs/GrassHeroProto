@@ -1,0 +1,31 @@
+[gd_scene load_steps=4 format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_spark"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="Gradient" id="Gradient_spark"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 0.8, 1, 1, 0.8, 0.3, 0)
+
+[sub_resource type="SphereMesh" id="SphereMesh_spark"]
+material = SubResource("StandardMaterial3D_spark")
+radius = 0.035
+height = 0.07
+radial_segments = 6
+rings = 3
+
+[node name="HitSpark" type="CPUParticles3D"]
+emitting = true
+amount = 12
+lifetime = 0.35
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("SphereMesh_spark")
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3.5
+color_ramp = SubResource("Gradient_spark")

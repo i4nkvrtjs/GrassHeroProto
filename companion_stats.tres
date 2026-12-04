@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="CompanionStats" load_steps=2 format=3 uid="uid://d0kgtadvqdt8g"]
 
-[ext_resource type="Script" path="res://companion_stats.gd" id="1_cstats"]
+[ext_resource type="Script" uid="uid://vp2hnmksttsk" path="res://companion_stats.gd" id="1_cstats"]
 
 [resource]
 script = ExtResource("1_cstats")
@@ -9,7 +9,9 @@ attack_damage = 0.5
 attack_reach = 0.6
 attack_speed = 0.6
 attack_cooldown = 0.8
+cut_level = 0.0
 follow_distance = 2.5
 search_radius = 7.0
 leash_radius = 11.0
 teleport_distance = 18.0
+work_timeout = 3.0

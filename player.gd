@@ -23,6 +23,9 @@ const AttackUtil := preload("res://attack_util.gd")
 @export var can_attack := true      # en el campamento se desactiva (no ataca ni gasta stamina)
 @export var attack_lunge := 3.0     # impulso hacia adelante al atacar
 @export var hit_tolerance := 0.2    # radio del tronco: margen para considerar que se lo toca
+## Rebote al pegarle a un árbol que todavía no puede cortar: velocidad hacia atrás (m/s) y tiempo aturdido (s).
+@export var bounce_speed := 4.5
+@export var bounce_stun_time := 0.35
 ## Fracción de la velocidad de movimiento mientras se mantiene apretado el ataque.
 @export_range(0.0, 1.0) var charge_move_factor := 0.5
 ## Cuánto dura el haz visual del ataque especial.
@@ -41,6 +44,8 @@ var controls_enabled := true
 var attacking := false
 var slashing := false               # true solo mientras la hoja está en el tajo (lo marca la animación)
 var bob_t := 0.0
+var _stun_time := 0.0              # aturdido tras un rebote: no se mueve ni ataca
+var _rest_sword_rot := Vector3.ZERO
 
 var _prev_swing := 0.0
 var _reach := 0.73
@@ -63,6 +68,7 @@ var _query_shape := CylinderShape3D.new()
 
 func _ready() -> void:
 	add_to_group("player")
+	_rest_sword_rot = sword_pivot.rotation
 	floor_snap_length = 0.5                 # para no despegarse del suelo en pendientes
 	floor_max_angle = deg_to_rad(50.0)
 
@@ -135,7 +141,7 @@ func _build_special_mesh() -> void:
 # ---------------------------------------------------------------- entrada de ataque
 # Se lee por polling: tocar = ataque normal; mantener y soltar = ataque especial.
 func _update_attack_input(delta: float) -> void:
-	if not controls_enabled or not can_attack or attacking:
+	if not controls_enabled or not can_attack or attacking or _stun_time > 0.0:
 		_cancel_charge()
 		return
 
@@ -230,6 +236,42 @@ func _line_clear_to(t: Node3D) -> bool:
 	return AttackUtil.line_clear(self, sword_pivot.global_position, target)
 
 
+# ¿Es un árbol duro que todavía no puede cortar? (necesita un nivel de corte que el jugador no tiene)
+func _is_blocked(t: Node3D) -> bool:
+	if not t.has_method("can_be_cut_by"):
+		return false
+	var level: float = Game.stats.cut_level
+	return not t.can_be_cut_by(level)
+
+
+# La espada rebota contra el árbol: se corta el tajo, la espada retrocede y el jugador sale lanzado
+# un poco hacia atrás, aturdido un instante.
+func _bounce_off(dir_to_tree: Vector3) -> void:
+	if _stun_time > 0.0:
+		return
+	var contact_rot := sword_pivot.rotation
+	anim.stop()   # la espada y la estela vuelven al estado de reposo
+	slashing = false
+	attacking = false
+	_charging = false
+	_stun_time = bounce_stun_time
+
+	var back := -dir_to_tree
+	back.y = 0.0
+	back = back.normalized()
+	velocity.x = back.x * bounce_speed
+	velocity.z = back.z * bounce_speed
+
+	# la espada queda donde chocó, retrocede de golpe y vuelve a la posición de reposo
+	sword_pivot.rotation = contact_rot
+	sword_extension = 1.0
+	var tw := create_tween()
+	tw.tween_property(sword_pivot, "rotation:y", contact_rot.y - 0.7, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(sword_pivot, "rotation", _rest_sword_rot, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var tw2 := create_tween()
+	tw2.tween_property(self, "sword_extension", 0.0, 0.4)
+
+
 # Aplica un golpe a un árbol. Los árboles de varios golpes usan hit(); los demás, cut().
 func _hit_target(t: Node3D, dir: Vector3, damage: float) -> void:
 	if t.has_method("hit"):
@@ -298,6 +340,9 @@ func _hit_cone() -> void:
 				continue
 		if not _line_clear_to(t):
 			continue
+		if _is_blocked(t):
+			t.on_blocked_hit(dir)   # el haz no lo corta: solo sacudón y chispas, sin rebote
+			continue
 		_hit_target(t, dir, damage)
 		count += 1
 	if count > 0:
@@ -329,6 +374,8 @@ func _check_slash() -> void:
 	var to_local := visual.global_transform.affine_inverse()
 	var damage: float = Game.stats.attack_damage
 	var count := 0
+	var blocked := false
+	var blocked_dir := Vector3.ZERO
 
 	# solo los árboles dentro del cilindro del alcance (la física filtra, aunque haya miles)
 	_query_shape.radius = reach + hit_tolerance
@@ -361,21 +408,32 @@ func _check_slash() -> void:
 		if not _line_clear_to(t):
 			continue
 		_hit_ids[t.get_instance_id()] = true
+		if _is_blocked(t):
+			t.on_blocked_hit(dir)   # sacudón y chispas en el árbol
+			blocked = true
+			blocked_dir = dir
+			continue
 		_hit_target(t, dir, damage)
 		count += 1
 
 	if count > 0:
 		hit_landed.emit(count)
+	if blocked:
+		_bounce_off(blocked_dir)
 
 
 # ---------------------------------------------------------------- movimiento
 func _physics_process(delta: float) -> void:
 	if slashing:
 		_check_slash()
+	if _stun_time > 0.0:
+		_stun_time -= delta
+		if _stun_time <= 0.0:
+			_check_out_of_stamina()
 	_update_attack_input(delta)
 
 	var dir := Vector3.ZERO
-	if controls_enabled and not attacking:
+	if controls_enabled and not attacking and _stun_time <= 0.0:
 		var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		var cam := get_viewport().get_camera_3d()
 		var yaw := cam.global_rotation.y if cam != null else 0.0
@@ -384,7 +442,7 @@ func _physics_process(delta: float) -> void:
 	var move_speed: float = Game.stats.move_speed
 	var factor := charge_move_factor if _charging else 1.0
 	var target := dir * move_speed * factor
-	var acc := accel * (0.2 if attacking else 1.0)
+	var acc := accel * (0.2 if attacking else (0.25 if _stun_time > 0.0 else 1.0))
 	var hv := Vector2(velocity.x, velocity.z).move_toward(Vector2(target.x, target.z), acc * delta)
 	velocity.x = hv.x
 	velocity.z = hv.y

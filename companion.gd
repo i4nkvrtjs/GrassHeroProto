@@ -143,6 +143,14 @@ func _teleport_near_player() -> void:
 	teleport_to(p)
 
 
+# ¿Puede el compañero cortar este árbol? (los árboles duros piden un nivel de corte)
+func _can_cut(t: Node3D) -> bool:
+	if not t.has_method("can_be_cut_by"):
+		return true
+	var level: float = Game.companion_stats.cut_level
+	return t.can_be_cut_by(level)
+
+
 # true si no hay una pared (edificio, arco) entre el compañero y el árbol.
 func _line_clear_to(t: Node3D) -> bool:
 	var target := t.global_position + Vector3(0.0, 0.5, 0.0)
@@ -164,6 +172,8 @@ func _on_player_hit(_count: int) -> void:
 # Es la MISMA cuenta que hace _check_slash (pivote de la espada, alcance y arco), con el arco achicado
 # unos grados de cada lado para tener margen. Por eso nunca decide atacar algo que el tajo no alcanza.
 func _would_hit(t: Node3D) -> bool:
+	if not _can_cut(t):
+		return false
 	var v := visual.global_transform.affine_inverse() * t.global_position - sword_pivot.position
 	v.y = 0.0
 	var dist := v.length()
@@ -210,6 +220,8 @@ func _pick_target() -> void:
 				continue
 			if not _line_clear_to(t):
 				continue   # detrás de una pared: no es un objetivo
+			if not _can_cut(t):
+				continue   # árbol duro: no es un objetivo
 			var d := _flat_dist(t.global_position, global_position)
 			if d < best_d:
 				best_d = d
@@ -377,6 +389,8 @@ func _check_slash() -> void:
 		var d := t.global_position - global_position
 		d.y = 0.0
 		var dir: Vector3 = d.normalized() if d.length() > 0.001 else -visual.global_transform.basis.z
+		if not _can_cut(t):
+			continue
 		if not _line_clear_to(t):
 			continue
 		_hit_ids[t.get_instance_id()] = true

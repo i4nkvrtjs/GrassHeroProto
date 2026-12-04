@@ -1,4 +1,6 @@
 extends Node3D
+
+const MapRecorderScript := preload("res://map_recorder.gd")
 ## Escena de juego. Cámaras, luz, jugador y HUD están en main.tscn; el mundo (terreno, agua,
 ## edificios, bosque) está en el nivel que se asigna en "level_scene" (ver level_01.tscn).
 ## Los controles se registran en el autoload Game.
@@ -21,6 +23,7 @@ func _ready() -> void:
 	if level_scene != null:
 		add_child(level_scene.instantiate())
 	_place_player()
+	add_child(MapRecorderScript.new())   # arma el mapa del nivel y va revelando lo que se recorre
 	player.hit_landed.connect(_on_hit_landed)
 	Inventory.changed.connect(_on_inventory_changed)
 	Game.refill_stamina()   # cada salida al bosque empieza con la stamina llena
