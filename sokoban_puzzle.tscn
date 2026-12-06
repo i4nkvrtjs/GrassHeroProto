@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://sokoban_puzzle.gd" id="1_puzzle"]
+[ext_resource type="Resource" path="res://crystal.tres" id="2_crystal"]
+
+[node name="SokobanPuzzle" type="Node3D" groups=["terrain_flatten"]]
+script = ExtResource("1_puzzle")
+reward_item = ExtResource("2_crystal")

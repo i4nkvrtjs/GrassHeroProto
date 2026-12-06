@@ -184,7 +184,7 @@ cast_shadow = 0
 mesh = SubResource("CylinderMesh_rune_comp")
 
 [node name="MapPoint" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, -1.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3655, 0, 0.065902)
 script = ExtResource("5_point")
 prompt_text = "E: Mapa"
 

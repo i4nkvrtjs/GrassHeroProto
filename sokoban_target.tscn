@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://sokoban_target.gd" id="1_target"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_plate"]
+top_radius = 0.45
+bottom_radius = 0.45
+height = 0.04
+radial_segments = 20
+rings = 1
+
+[node name="SokobanTarget" type="Node3D" groups=["sokoban_target"]]
+script = ExtResource("1_target")
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_plate")

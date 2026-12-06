@@ -198,12 +198,17 @@ func _collect_pois() -> Array:
 		var fp = node.get("footprint")
 		var opening = node.get("opening_width")
 		var deck = node.get("deck_width")
+		var board = node.get("board_cells")
 		if fp is Vector2:
 			pois.append(_poi("building", "Edificio", node, fp))
 		elif opening != null:
 			pois.append(_poi("gate", "Entrada", node, Vector2(float(opening) + 2.0 * float(node.get("pillar_width")), 1.2)))
 		elif deck != null:
 			pois.append(_poi("bridge", "Puente", node, Vector2(float(deck), float(node.get("length")))))
+		elif board is Vector2i:
+			var cells: Vector2i = board
+			var label := "Puzzle (resuelto)" if bool(node.get("is_solved")) else "Puzzle"
+			pois.append(_poi("puzzle", label, node, Vector2(cells) * float(node.get("cell_size"))))
 
 	# árboles duros y recursos colocados a mano
 	for n in get_tree().get_nodes_in_group("cuttable"):

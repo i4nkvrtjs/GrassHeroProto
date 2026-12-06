@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://rock.gd" id="1_rock"]
+[ext_resource type="Shader" path="res://cutout.gdshader" id="2_cutout"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_stone"]
+shader = ExtResource("2_cutout")
+shader_parameter/albedo = Color(0.55, 0.55, 0.58, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rock"]
+material = SubResource("ShaderMaterial_stone")
+size = Vector3(1.2, 1, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rock"]
+size = Vector3(1.2, 1, 1.2)
+
+[node name="Rock" type="StaticBody3D"]
+collision_layer = 17
+script = ExtResource("1_rock")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.4, 0)
+mesh = SubResource("BoxMesh_rock")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.4, 0)
+shape = SubResource("BoxShape3D_rock")

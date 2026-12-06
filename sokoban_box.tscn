@@ -1,0 +1,25 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://sokoban_box.gd" id="1_box"]
+[ext_resource type="Shader" path="res://cutout.gdshader" id="2_cutout"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wood"]
+shader = ExtResource("2_cutout")
+shader_parameter/albedo = Color(0.62, 0.42, 0.22, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_box"]
+material = SubResource("ShaderMaterial_wood")
+size = Vector3(0.9, 0.9, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_box"]
+size = Vector3(0.9, 0.9, 0.9)
+
+[node name="SokobanBox" type="CharacterBody3D" groups=["sokoban_box"]]
+collision_layer = 3
+script = ExtResource("1_box")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_box")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_box")

@@ -378,27 +378,31 @@ func _check_slash() -> void:
 	var blocked_dir := Vector3.ZERO
 
 	# solo los árboles dentro del cilindro del alcance (la física filtra, aunque haya miles)
-	_query_shape.radius = reach + hit_tolerance
+	_query_shape.radius = reach + maxf(hit_tolerance, 0.55)
 	_query.transform = Transform3D(Basis.IDENTITY, sword_pivot.global_position)
 	var hits := get_world_3d().direct_space_state.intersect_shape(_query, 48)
 
 	for h in hits:
 		var t := h["collider"] as Node3D
-		if t == null or not (t.has_method("hit") or t.has_method("cut")):
+		if t == null or not (t.has_method("hit") or t.has_method("cut") or t.has_method("push")):
 			continue
 		if _hit_ids.has(t.get_instance_id()):
 			continue
+		var tol := hit_tolerance
+		var big = t.get("hit_radius")   # los objetos grandes (cajas) se alcanzan desde más lejos
+		if big != null:
+			tol = maxf(tol, float(big))
 		# posición del árbol respecto del pivote de la espada (en el espacio del modelo)
 		var v := to_local * t.global_position - sword_pivot.position
 		v.y = 0.0
 		var dist := v.length()
-		if dist > reach + hit_tolerance:
+		if dist > reach + tol:
 			continue
 		# ángulo del árbol visto desde el pivote; 0 = justo al frente (igual que rotation.y de la espada)
 		var ang := atan2(-v.x, -v.z)
 		var margin := PI
-		if dist > hit_tolerance:
-			margin = asin(clampf(hit_tolerance / dist, 0.0, 1.0))
+		if dist > tol:
+			margin = asin(clampf(tol / dist, 0.0, 1.0))
 		if ang < lo - margin or ang > hi + margin:
 			continue
 
@@ -408,6 +412,9 @@ func _check_slash() -> void:
 		if not _line_clear_to(t):
 			continue
 		_hit_ids[t.get_instance_id()] = true
+		if t.has_method("push"):
+			t.push(dir)   # caja de puzzle: sale deslizándose
+			continue
 		if _is_blocked(t):
 			t.on_blocked_hit(dir)   # sacudón y chispas en el árbol
 			blocked = true

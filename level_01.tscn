@@ -16,7 +16,7 @@
 [ext_resource type="PackedScene" path="res://bridge.tscn" id="14_bridge"]
 [ext_resource type="PackedScene" path="res://town_gate.tscn" id="15_gate"]
 [ext_resource type="PackedScene" path="res://tree_hard.tscn" id="16_ygp6w"]
-[ext_resource type="PackedScene" path="res://crystal_drop.tscn" id="17_xna0i"]
+[ext_resource type="PackedScene" path="res://sokoban_demo.tscn" id="17_xna0i"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
 render_priority = 0
@@ -97,5 +97,5 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -11.7626, 0, 1.8366)
 [node name="TreeHard3" parent="Trees" instance=ExtResource("16_ygp6w")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.889, 0, 1.8366)
 
-[node name="CrystalDrop" parent="Trees" instance=ExtResource("17_xna0i")]
-transform = Transform3D(0.681424, 0.731889, 0, -0.731889, 0.681424, 0, 0, 0, 1, -21.408, 4.51773, -7.28266)
+[node name="SokobanDemo" parent="." instance=ExtResource("17_xna0i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.72842, 1.83174, -16.0768)

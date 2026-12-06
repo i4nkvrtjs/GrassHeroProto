@@ -103,6 +103,10 @@ func _draw_overlay() -> void:
 					overlay.draw_texture_rect(tex, Rect2(c - Vector2(9, 9), Vector2(18, 18)), false)
 				else:
 					overlay.draw_circle(c, 5.0, Color(1, 1, 1))
+			"puzzle":
+				var poly := _rect_poly(c, size_m, yaw, 12.0)
+				overlay.draw_colored_polygon(poly, Color(0.68, 0.5, 0.9, 0.9))
+				overlay.draw_polyline(poly + PackedVector2Array([poly[0]]), Color(0.2, 0.1, 0.35), 1.5)
 			_:
 				overlay.draw_circle(c, 5.0, Color(1, 0.4, 0.4))
 

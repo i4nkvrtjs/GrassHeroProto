@@ -1,0 +1,44 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://sokoban_puzzle.tscn" id="1_puzzle"]
+[ext_resource type="PackedScene" path="res://sokoban_box.tscn" id="2_box"]
+[ext_resource type="PackedScene" path="res://sokoban_target.tscn" id="3_target"]
+[ext_resource type="PackedScene" path="res://rock.tscn" id="4_rock"]
+
+[node name="SokobanDemo" instance=ExtResource("1_puzzle")]
+
+[node name="Rocks" type="Node3D" parent="."]
+
+[node name="Rock1" parent="Rocks" instance=ExtResource("4_rock")]
+position = Vector3(-3.6, 0, 2.4)
+
+[node name="Rock2" parent="Rocks" instance=ExtResource("4_rock")]
+position = Vector3(-2.4, 0, -1.2)
+
+[node name="Rock3" parent="Rocks" instance=ExtResource("4_rock")]
+position = Vector3(-2.4, 0, 2.4)
+
+[node name="Rock4" parent="Rocks" instance=ExtResource("4_rock")]
+position = Vector3(-1.2, 0, 2.4)
+
+[node name="Rock5" parent="Rocks" instance=ExtResource("4_rock")]
+position = Vector3(0.0, 0, -1.2)
+
+[node name="Rock6" parent="Rocks" instance=ExtResource("4_rock")]
+position = Vector3(1.2, 0, 1.2)
+
+[node name="Targets" type="Node3D" parent="."]
+
+[node name="Target1" parent="Targets" instance=ExtResource("3_target")]
+position = Vector3(3.6, 0, 2.4)
+
+[node name="Target2" parent="Targets" instance=ExtResource("3_target")]
+position = Vector3(0.0, 0, 0.0)
+
+[node name="Boxes" type="Node3D" parent="."]
+
+[node name="Box1" parent="Boxes" instance=ExtResource("2_box")]
+position = Vector3(1.2, 0, -1.2)
+
+[node name="Box2" parent="Boxes" instance=ExtResource("2_box")]
+position = Vector3(-2.4, 0, 0.0)
