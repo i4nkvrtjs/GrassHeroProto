@@ -53,6 +53,7 @@ var _blade_base := 0.11             # dónde empieza la hoja (se lee de la escen
 var _blade_mesh_len := 0.0
 var _charging := false
 var _charge_time := 0.0
+var _swing_paid := false            # el tajo actual ya gastó su stamina (se gasta una sola vez por tajo)
 var _hit_ids: Dictionary = {}       # árboles ya golpeados en este tajo (un golpe por árbol por tajo)
 var _query := PhysicsShapeQueryParameters3D.new()
 var _query_shape := CylinderShape3D.new()
@@ -198,7 +199,7 @@ func _cancel_charge() -> void:
 
 
 func _start_attack() -> void:
-	if not Game.spend_stamina():
+	if not Game.can_attack():   # sin stamina para otro corte: fin de la run
 		_out_of_stamina()
 		return
 	attacking = true
@@ -283,7 +284,7 @@ func _hit_target(t: Node3D, dir: Vector3, damage: float) -> void:
 # ---------------------------------------------------------------- ataque especial
 func _start_special() -> void:
 	var cost: float = Game.stats.special_cost
-	if not Game.spend_stamina(cost):
+	if not Game.has_stamina(cost):
 		return
 	attacking = true
 	var fwd := -visual.global_transform.basis.z
@@ -346,6 +347,7 @@ func _hit_cone() -> void:
 		_hit_target(t, dir, damage)
 		count += 1
 	if count > 0:
+		Game.spend_stamina(float(Game.stats.special_cost))   # el especial gasta stamina solo si cortó algo
 		hit_landed.emit(count)
 
 
@@ -356,6 +358,7 @@ func _begin_slash() -> void:
 	slashing = true
 	_prev_swing = sword_pivot.rotation.y
 	_hit_ids.clear()
+	_swing_paid = false
 
 
 func _end_slash() -> void:
@@ -420,6 +423,11 @@ func _check_slash() -> void:
 			blocked = true
 			blocked_dir = dir
 			continue
+		if not _swing_paid:
+			if not Game.has_stamina(float(Game.stats.attack_cost)):
+				continue   # sin stamina la espada no corta
+			Game.spend_stamina()   # un tajo que corta algo gasta attack_cost UNA vez, sin importar cuántos objetos corte
+			_swing_paid = true
 		_hit_target(t, dir, damage)
 		count += 1
 
