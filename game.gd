@@ -54,6 +54,13 @@ func can_attack() -> bool:
 	return stamina >= cost - 0.001
 
 
+# Recupera stamina (consumibles). No pasa del máximo.
+func restore_stamina(amount: float) -> void:
+	var maximum: float = stats.max_stamina
+	stamina = minf(stamina + amount, maximum)
+	stamina_changed.emit(stamina, maximum)
+
+
 func has_stamina(amount: float) -> bool:
 	return stamina >= amount - 0.001
 
@@ -169,6 +176,7 @@ func _setup_input() -> void:
 	_add_action("attack", [KEY_SPACE, KEY_J], [JOY_BUTTON_X, JOY_BUTTON_A], [])
 	_add_action("interact", [KEY_E], [JOY_BUTTON_Y], [])
 	_add_action("toggle_camera", [KEY_C], [], [])
+	_add_action("end_run", [KEY_R], [JOY_BUTTON_BACK], [])
 	var m := InputEventMouseButton.new()
 	m.button_index = MOUSE_BUTTON_LEFT
 	InputMap.action_add_event("attack", m)

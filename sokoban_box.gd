@@ -24,6 +24,7 @@ var _dir := Vector3.ZERO
 var _puzzle: Node
 var _terrain: Node
 var _busy := false   # acomodándose al frenar
+var _snap_tween: Tween
 
 
 func _ready() -> void:
@@ -49,6 +50,17 @@ func _setup_terrain() -> void:
 # ¿Está quieta? (solo las cajas quietas cuentan para las metas)
 func is_resting() -> bool:
 	return not moving and not _busy
+
+
+# Vuelve a una posición (el reinicio del puzzle): corta cualquier movimiento en curso.
+func reset_to(pos: Vector3) -> void:
+	moving = false
+	_dir = Vector3.ZERO
+	_busy = false
+	if _snap_tween != null:
+		_snap_tween.kill()
+	global_position = Vector3(pos.x, global_position.y, pos.z)
+	global_position.y = _ground_y(global_position)
 
 
 # Lo llama el jugador al pegarle con el ataque normal. dir_world: de quien pega hacia la caja.
@@ -133,6 +145,7 @@ func _snap_back(d: Vector3) -> void:
 	target.y = _ground_y(target)
 	_busy = true
 	var tw := create_tween()
+	_snap_tween = tw
 	tw.tween_property(self, "global_position", target, snap_time)
 	tw.tween_callback(_finish_snap)
 

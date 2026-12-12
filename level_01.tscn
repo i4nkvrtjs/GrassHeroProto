@@ -100,6 +100,10 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.889, 0, 1.8366)
 
 [node name="SokobanDemo" parent="." instance=ExtResource("17_xna0i")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.72842, 1.83174, -16.0768)
+reset_hold_time = null
+reset_margin = null
 
 [node name="SokobanPuzzle" parent="." instance=ExtResource("18_rhow8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.1394, 7.16952, -10.5625)
+reset_hold_time = null
+reset_margin = null
