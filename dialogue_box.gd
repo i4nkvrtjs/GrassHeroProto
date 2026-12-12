@@ -17,11 +17,32 @@ var _tween: Tween
 @onready var box: Control = $Box
 @onready var speaker_label: Label = $Box/Margin/VBox/Speaker
 @onready var text_label: Label = $Box/Margin/VBox/Text
+@onready var hold: Control = $Hold
+@onready var hold_text: Label = $Hold/Text
+@onready var hold_bar: ProgressBar = $Hold/Bar
+
+var _hold_owner := ""
 
 
 func set_prompt(text: String) -> void:
 	prompt.text = text
 	prompt.visible = text != "" and not active
+
+
+# Barra de "mantené un botón" (reiniciar puzzle, terminar la run). owner_key distingue quién la muestra,
+# así uno no borra el cartel del otro. progress va de 0 a 1.
+func set_hold(owner_key: String, text: String, progress: float, show_bar := true) -> void:
+	_hold_owner = owner_key
+	hold.visible = not active
+	hold_text.text = text
+	hold_bar.value = progress
+	hold_bar.visible = show_bar
+
+
+func clear_hold(owner_key: String) -> void:
+	if _hold_owner == owner_key:
+		_hold_owner = ""
+		hold.visible = false
 
 
 func start(data: Resource) -> void:
@@ -33,6 +54,7 @@ func start(data: Resource) -> void:
 	active = true
 	_index = 0
 	prompt.visible = false
+	hold.visible = false
 	box.visible = true
 	_set_player_controls(false)
 	started.emit()

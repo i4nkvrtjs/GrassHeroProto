@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://stamina_icon.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"stamina_fruit"
+display_name = "Fruto de energía"
+color = Color(0.96, 0.67, 0.2, 1)
+icon = ExtResource("2_icon")
+consumable = true
+stamina_restore = 5.0

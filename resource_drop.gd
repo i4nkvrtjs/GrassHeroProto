@@ -123,7 +123,7 @@ func _physics_process(delta: float) -> void:
 		sprite.position.y = 0.25 + sin(_time * 3.0) * 0.04   # flota suavemente
 		_idle_time += delta
 		var pickup_range: float = Game.stats.pickup_range
-		if _idle_time >= pickup_delay and Vector2(to_player.x, to_player.z).length() <= pickup_range and absf(to_player.y) < 1.6:
+		if _idle_time >= pickup_delay and Vector2(to_player.x, to_player.z).length() <= pickup_range and absf(to_player.y) < 1.6 and _can_pick_up():
 			_state = State.MAGNET
 			_speed = magnet_speed
 
@@ -136,20 +136,37 @@ func _physics_process(delta: float) -> void:
 			global_position += to_player.normalized() * step
 
 
-# Recogido por el jugador: suma al inventario y muestra el pop-up "+N".
+func _is_consumable() -> bool:
+	return item != null and bool(item.get("consumable"))
+
+
+# Los consumibles de stamina esperan en el suelo mientras la stamina está llena (para no desperdiciarlos).
+func _can_pick_up() -> bool:
+	if _is_consumable() and Game.stamina >= float(Game.stats.max_stamina) - 0.01:
+		return false
+	return true
+
+
+# Recogido por el jugador: suma al inventario (o recupera stamina si es consumible) y muestra el pop-up "+N".
 func _collect() -> void:
 	if _done:
 		return
 	_done = true
-	Inventory.add(item, amount)
-	if _pickup_id != "":
-		Game.collected_pickups[_pickup_id] = true
+	var shown := amount
+	if _is_consumable():
+		var restore := float(item.get("stamina_restore")) * float(amount)
+		Game.restore_stamina(restore)   # consumible: no va al inventario
+		shown = int(round(restore))
+	else:
+		Inventory.add(item, amount)
+		if _pickup_id != "":
+			Game.collected_pickups[_pickup_id] = true
 	var root := get_tree().current_scene
 	if root != null and _player != null:
 		var p := POPUP_SCENE.instantiate() as Node3D
 		root.add_child(p)
 		p.global_position = _player.global_position + Vector3(randf_range(-0.25, 0.25), 1.3, 0.0)
-		p.setup(item, amount)
+		p.setup(item, shown)
 	queue_free()
 
 
@@ -158,5 +175,6 @@ func collect_now() -> void:
 	if _done or not collect_on_scene_change:
 		return
 	_done = true
-	Inventory.add(item, amount)
+	if not _is_consumable():
+		Inventory.add(item, amount)   # un consumible que quedó en el suelo se pierde: la stamina se llena al volver
 	queue_free()

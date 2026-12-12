@@ -8,6 +8,8 @@ const MapRecorderScript := preload("res://map_recorder.gd")
 
 ## Escena del nivel a cargar. Para otro nivel: duplicá level_01.tscn, editalo y asignalo acá.
 @export var level_scene: PackedScene
+## Segundos que hay que mantener R para terminar la run (0 = al instante).
+@export var end_run_hold_time := 1.0
 
 @onready var sun: DirectionalLight3D = $Sun
 @onready var iso_camera = $Camera
@@ -17,6 +19,8 @@ const MapRecorderScript := preload("res://map_recorder.gd")
 @onready var info: Label = $HUD/Info
 
 var fps_timer := 0.0
+var _end_hold := 0.0
+var _ending := false
 
 
 func _ready() -> void:
@@ -78,6 +82,7 @@ func _on_inventory_changed(_item_id: StringName, _amount: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_update_end_run(delta)
 	fps_timer += delta
 	if fps_timer >= 0.5:
 		fps_timer = 0.0
@@ -86,4 +91,29 @@ func _process(delta: float) -> void:
 
 func _refresh_info() -> void:
 	var trees := get_tree().get_nodes_in_group("cuttable").size()
-	info.text = "WASD / flechas: mover    Espacio o clic: atacar (mantener = especial)    E: interactuar    C: cámara    F2: sombras    Esc: salir\nFPS: %d    Árboles: %d\nRecursos: %s" % [Engine.get_frames_per_second(), trees, Inventory.summary()]
+	info.text = "WASD / flechas: mover    Espacio o clic: atacar (mantener = especial)    E: interactuar    C: cámara    R: terminar run (mantener)    F2: sombras    Esc: salir\nFPS: %d    Árboles: %d\nRecursos: %s" % [Engine.get_frames_per_second(), trees, Inventory.summary()]
+
+
+# R (mantenido un instante) termina la run: va al campamento con lo recolectado hasta ahora.
+# Lo que quedó en el suelo se suma solo al inventario al cambiar de escena.
+func _update_end_run(delta: float) -> void:
+	if _ending:
+		return
+	var busy: bool = Dialogue.active or not bool(player.controls_enabled)
+	if busy or not Input.is_action_pressed("end_run"):
+		if _end_hold > 0.0:
+			_end_hold = 0.0
+			Dialogue.clear_hold("end_run")
+		return
+	_end_hold += delta
+	if end_run_hold_time <= 0.0 or _end_hold >= end_run_hold_time:
+		_end_run()
+		return
+	Dialogue.set_hold("end_run", "Mantené R: terminar la run", clampf(_end_hold / end_run_hold_time, 0.0, 1.0), true)
+
+
+func _end_run() -> void:
+	_ending = true
+	Dialogue.clear_hold("end_run")
+	player.controls_enabled = false
+	Game.go_to_camp()

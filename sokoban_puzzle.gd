@@ -42,6 +42,11 @@ const DROP_SCENE := preload("res://resource_drop.tscn")
 @export var reward_offset := Vector3(0.0, 0.0, 0.0)
 @export_group("Terreno")
 @export var flatten_terrain := true
+@export_group("Reinicio")
+## Segundos que hay que mantener E dentro del tablero para reiniciar el puzzle. 0 = desactivado.
+@export var reset_hold_time := 3.0
+## Margen alrededor del tablero (m) que cuenta como "estar dentro".
+@export var reset_margin := 0.8
 
 var is_solved := false
 ## Zona que aplana el terreno (la lee terrain.gd): el tablero más un margen.
@@ -52,6 +57,12 @@ var flatten_size: Vector2:
 var _boxes: Array[Node] = []
 var _targets: Array[Node] = []
 var _preview: MeshInstance3D
+var _initial: Array = []   # posición inicial de cada caja (en el espacio del puzzle)
+var _walls: Array = []     # obstáculos cortables puestos a mano dentro del tablero (para restaurarlos)
+var _player: Node3D
+var _hold := 0.0
+var _showing := false
+var _wait_release := false
 
 
 func _ready() -> void:
@@ -68,6 +79,108 @@ func _ready() -> void:
 		if is_ancestor_of(t):
 			_targets.append(t)
 	_evaluate.call_deferred()
+	_record_initial_state.call_deferred()
+
+
+func _exit_tree() -> void:
+	for r in _walls:
+		var t = r["template"]
+		if is_instance_valid(t):
+			t.free()
+	_clear_hint()
+
+
+# Guarda cómo empieza el puzzle: dónde está cada caja y qué obstáculos cortables hay adentro.
+func _record_initial_state() -> void:
+	_initial.clear()
+	for b in _boxes:
+		_initial.append({"box": b, "pos": to_local(b.global_position)})
+	# el pasto del bosque no nace dentro del tablero: solo hay lo que se puso a mano
+	for n in get_tree().get_nodes_in_group("cuttable"):
+		var node := n as Node3D
+		if node == null or not blocks_tree_at(node.global_position, 0.1):
+			continue
+		_walls.append({"node": node, "template": node.duplicate(), "parent": node.get_parent(), "xform": node.transform})
+
+
+func _player_inside() -> bool:
+	var l := global_transform.affine_inverse() * _player.global_position
+	var half := Vector2(board_cells) * cell_size * 0.5 + Vector2(reset_margin, reset_margin)
+	return absf(l.x) < half.x and absf(l.z) < half.y
+
+
+func _clear_hint() -> void:
+	if _showing:
+		_showing = false
+		Dialogue.clear_hold(str(get_instance_id()))
+
+
+# Dentro del tablero: mantener E el tiempo indicado reinicia el puzzle.
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint() or reset_hold_time <= 0.0:
+		return
+	if _player == null:
+		_player = get_tree().get_first_node_in_group("player") as Node3D
+		if _player == null:
+			return
+	if not _player_inside() or Dialogue.active or not bool(_player.get("controls_enabled")):
+		_hold = 0.0
+		_wait_release = false
+		_clear_hint()
+		return
+
+	var key := str(get_instance_id())
+	if not Input.is_action_pressed("interact"):
+		_hold = 0.0
+		_wait_release = false
+		Dialogue.set_hold(key, "Mantené E: reiniciar puzzle", 0.0, false)
+		_showing = true
+		return
+	if _wait_release:
+		return
+	_hold += delta
+	Dialogue.set_hold(key, "Reiniciando puzzle...", clampf(_hold / reset_hold_time, 0.0, 1.0), true)
+	_showing = true
+	if _hold >= reset_hold_time:
+		_hold = 0.0
+		_wait_release = true
+		reset()
+
+
+# Deja el puzzle como al empezar: cajas en su lugar y obstáculos cortables repuestos.
+# La recompensa no se reinicia (si ya la dio, no vuelve a darla).
+func reset() -> void:
+	for r in _initial:
+		var b = r["box"]
+		if is_instance_valid(b):
+			b.reset_to(to_global(r["pos"]))
+	for r in _walls:
+		var cur = r["node"]
+		var damaged := false
+		if not is_instance_valid(cur) or bool(cur.get("is_cut")):
+			damaged = true
+		else:
+			var hp = cur.get("health")
+			var mx = cur.get("max_health")
+			damaged = hp != null and mx != null and float(hp) < float(mx) - 0.001
+		if not damaged:
+			continue
+		if is_instance_valid(cur) and not bool(cur.get("is_cut")):
+			cur.remove_from_group("cuttable")
+			var shape = cur.get_node_or_null("CollisionShape3D")
+			if shape != null:
+				shape.set_deferred("disabled", true)
+			cur.queue_free()
+		var parent := r["parent"] as Node
+		if not is_instance_valid(parent):
+			parent = self
+		var copy := (r["template"] as Node).duplicate() as Node3D
+		parent.add_child(copy)
+		copy.transform = r["xform"]
+		r["node"] = copy
+	is_solved = false
+	_evaluate()
+	_announce("Puzzle reiniciado")
 
 
 # Desfase de la grilla (en celdas): con cantidad par de celdas, los centros quedan a media celda del origen.
