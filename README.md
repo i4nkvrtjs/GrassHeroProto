@@ -139,7 +139,7 @@ Abrir `level_01.tscn`. Esta es su estructura:
   - **Water**: un rectángulo de agua. Se pueden agregar más.
   - **PlayerStart**: donde aparece el jugador.
   - **Buildings**: contiene un marcador por edificio (`Building1`, `Building2`, `Building3`).
-  - **Forest**: reparte los árboles automáticamente.
+  - **Forest**: reparte los árboles automáticamente dentro de su área. Puede haber varios.
   - **Trees**: contiene árboles colocados a mano (hoy, `BigTreeDemo`).
 
 ### 2.3 Crear un nivel nuevo
@@ -171,7 +171,7 @@ Seleccionar `Terrain`. Campos del Inspector:
 - **Pendientes.** El jugador sube hasta 50°. Los árboles solo nacen en pendientes de hasta **14°**. El suelo se pinta color roca donde la pendiente supera ese límite, así se ve de un vistazo dónde habrá árboles.
 - **Lagos**: pintar una depresión oscura (ver 2.5).
 - **No hace falta aplanar** a mano donde irán los edificios: se aplana solo.
-- Si cambiás **Size**, ajustar también **Half Extent** del `Forest` (los árboles se reparten en ±Half Extent) y el tamaño de las aguas. Las paredes del borde acompañan el tamaño.
+- Si cambiás **Size**, ajustar también el área de los `Forest` (ver 2.9) y el tamaño de las aguas. Las paredes del borde acompañan el tamaño.
 
 ### 2.5 Agua
 
@@ -246,27 +246,51 @@ Hace años que nadie pasa por aquí.
 
 Hay tres formas de ubicarlos, que se combinan.
 
-**A) Bosque automático (nodo `Forest`).** Parámetros:
+**A) Bosque automático (`Forest`).** Un nivel puede tener varios, cada uno con su área, sus plantas y su distribución.
 
-- **Tree Scene** y **Count**: el árbol base y cuántos (hoy 3000).
-- **Min Spacing**: separación mínima entre troncos (0.6 m).
-- **Half Extent**: el bosque se reparte en un cuadrado de ±26 m. Debe coincidir con el tamaño del terreno.
-- **Clear Radius**: zona libre alrededor de `PlayerStart` (2.5 m).
-- **Random Seed**: cambiarlo da otra distribución con los mismos parámetros.
-- **Scale Range**: variación de tamaño (0.8 a 1.25).
-- **Max Slope Degrees**: pendiente máxima donde nace un árbol (14°).
-- **Building Margin**: margen sin árboles alrededor de los edificios (0.2 m).
-- **Spawn Batch**: árboles por frame (300).
-- **Leaf Colors** y **Shades Per Color**: la paleta de verdes que se reparte entre los árboles.
-- **Count** es un objetivo, no una garantía: si falta terreno plano, habrá menos. Con **Count = 0** y **Extra Trees** vacío no hay bosque automático.
+**Crear un bosque nuevo:**
+
+1. En el FileSystem, duplicar `forest.tscn` con otro nombre (por ejemplo `forest_denso.tscn`), abrirlo y configurarlo.
+2. Arrastrarlo al nivel y ubicarlo con el gizmo. Se puede mover y girar, pero **no escalar**: agrandaría también los árboles.
+3. Los cambios que se hagan en el Inspector desde el nivel valen solo para esa copia. Los que se hagan en el archivo valen para todos los niveles que lo usen.
+
+**Límites en el editor.** Cada bosque muestra un **cerco de color** apoyado en el terreno y un cartel con su nombre, sus medidas y la cantidad máxima de plantas. Se actualizan solos y no aparecen en el juego. **Limits Color** cambia el color (conviene uno por bosque) y **Show Limits** los oculta. Las plantas aparecen recién al ejecutar.
+
+**Orden.** Los bosques se arman de arriba hacia abajo en el árbol de nodos, y cada uno respeta lo que plantaron los anteriores. Si se superponen, **poner arriba los chicos o especiales** y abajo el que rellena.
+
+**Área:**
+
+- **Area Shape**: `Rectangulo`, `Elipse` o `Dibujada`.
+- **Area Size**: ancho (X) y largo (Z) en metros, centrados en el nodo.
+- **Dibujada**: al elegirla se crea un hijo `Contorno` (`Path3D`). Seleccionarlo y mover sus puntos en la vista 3D, o agregar más con las herramientas de curva de la barra superior. Solo importan X y Z, y el contorno no debe cruzarse a sí mismo.
+- Si se duplica con Ctrl+D un bosque dibujado, los dos comparten la curva: en `Contorno` → **Curve**, elegir **Hacer único** antes de editarla.
+
+**Árboles:**
+
+- **Tree Scene**: la planta base.
+- **Density**: plantas por m². Es lo más cómodo, porque la cantidad acompaña al tamaño del área. Con 0 se usa **Count** (cantidad fija).
+- Ambas son un objetivo, no una garantía: si falta lugar, habrá menos.
+- **Scale Range**: variación de tamaño del modelo (la colisión no cambia).
+
+**Distribución:**
+
+- **Random Seed**: cambiarla da otra distribución. Dos copias del mismo bosque con la misma semilla reparten igual.
+- **Min Spacing**: separación mínima entre troncos. Limita cuántas plantas entran.
+- **Edge Softness**: metros en los que el bosque se va raleando hacia el borde (0 = borde neto).
+- **Clumping** (0 a 1) y **Clump Size**: forman manchas densas separadas por claros, y su tamaño aproximado en metros.
+- Edge Softness y Clumping quitan plantas, así que habrá menos que las del cartel.
+
+**Dónde pueden nacer:** **Clear Radius** (zona libre alrededor de `PlayerStart`), **Max Slope Degrees** (pendiente máxima) y **Building Margin** (margen alrededor de los edificios).
+
+**Otros:** **Leaf Colors** y **Shades Per Color** (paleta de verdes) y **Spawn Batch** (árboles por frame).
 
 **B) Otros tipos de árbol (lista `Extra Trees`).** Cada tipo es una regla `TreeRule` (`.tres`):
 
 1. Clic derecho en el FileSystem → **Nuevo recurso** → `TreeRule`.
-2. Completar: **Scene** (la escena del árbol), **Count** (cuántos), **Spacing** (separación; 0 = usa la del Forest), **Scale Range**, **Max Slope** (-1 = usa la del Forest).
+2. Completar: **Scene** (la escena del árbol), **Count** (cuántos) o **Density** (cuántos por m²), **Spacing** (separación; 0 = usa la del Forest), **Scale Range**, **Max Slope** (-1 = usa la del Forest).
 3. En el `Forest`, agregar la regla a **Extra Trees** (agregar elemento y arrastrar el `.tres`).
 
-El ejemplo es `tree_rule_big.tres`: 60 árboles grandes con separación 1.7. Los tipos extra se reparten **antes** que el árbol base, así los grandes encuentran lugar.
+El ejemplo es `tree_rule_big.tres`: 200 árboles grandes con separación 0.7. Los tipos extra se reparten **antes** que el árbol base, así los grandes encuentran lugar.
 
 **C) A mano.** Arrastrar una escena de árbol (`tree.tscn`, `tree_big.tscn`, o una propia) al nodo `Trees` y moverla. Al ejecutar se ajusta sola a la altura del terreno (**Snap To Terrain**), y el bosque automático no pone árboles encima. En el ejemplo, `BigTreeDemo` está en (4.5, 0, 3).
 
@@ -303,7 +327,7 @@ Los puntos **UpgradePoint** (0, 0, 2.4) y **RestPoint** (0, 0, -2.4) se pueden m
 - Hay un solo `PlayerStart`, en terreno plano y lejos del agua.
 - `Terrain` tiene su mapa de alturas y se ve bien en el editor (Rebuild si hace falta).
 - Cada edificio tiene su diálogo asignado y ninguno se superpone con otro ni con el agua.
-- El `Forest` tiene `Half Extent` acorde al tamaño del terreno.
+- Los límites de cada `Forest` (el cerco de color del editor) cubren las zonas que corresponden.
 - `Main` apunta a este nivel en **Level Scene**.
 
 ### 2.13 Problemas frecuentes

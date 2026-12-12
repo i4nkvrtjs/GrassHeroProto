@@ -6,6 +6,5 @@
 [resource]
 script = ExtResource("1_rule")
 scene = ExtResource("2_scene")
-count = 200
 spacing = 0.7
 scale_range = Vector2(2, 2)
