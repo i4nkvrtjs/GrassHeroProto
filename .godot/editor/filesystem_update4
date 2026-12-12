@@ -1,9 +1,3 @@
 res://level_01.tscn
-res://player_stats.tres
-res://companion_stats.tres
-res://dialogue_data.gd
-res://main.tscn
-res://camp.tscn
-res://companion.tscn
-res://resource_popup.tscn
-res://grass.tscn
+res://README.md
+res://tree_rule_big.tres

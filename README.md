@@ -347,9 +347,9 @@ Estructura:
 - **Player** (`CharacterBody3D`)
   - `CollisionShape3D`: cápsula de radio 0.25 y alto 0.9, a 0.45 de altura.
   - **Visual**: rota para mirar hacia donde camina. Todo lo visible va acá.
-    - **Model**: el cuerpo. Hoy tiene `Body` (cápsula naranja) y `Front` (bloque oscuro que marca el frente).
-    - **SwordPivot**: pivote de la espada en la mano derecha, en (0.38, 0.45, 0). Contiene `Blade`, `Guard`, `Handle`, `TrailBase`, `TrailTip` y `Trail`.
-    - **SpecialBeam** y **ChargePreview**: los haces del ataque especial.
+	- **Model**: el cuerpo. Hoy tiene `Body` (cápsula naranja) y `Front` (bloque oscuro que marca el frente).
+	- **SwordPivot**: pivote de la espada en la mano derecha, en (0.38, 0.45, 0). Contiene `Blade`, `Guard`, `Handle`, `TrailBase`, `TrailTip` y `Trail`.
+	- **SpecialBeam** y **ChargePreview**: los haces del ataque especial.
   - `AnimationPlayer`: animación `attack`.
 
 **Cambiar el modelo del personaje:**
@@ -392,8 +392,8 @@ El modelo puede traer su propio esqueleto, pero **hoy no hay animación de camin
 - **Tree** (`StaticBody3D`, script `cuttable_tree.gd`, grupo `cuttable`, capa de colisión 1 + 2)
   - `CollisionShape3D`: cilindro del tronco.
   - **Model**: se escala (0.8 a 1.25) y rota al azar al crearse el árbol.
-    - **Lower**: mitad de abajo (tocón). Contiene `Trunk` y `CutFace` (oculta).
-    - **Upper**: mitad de arriba. **Su origen está a la altura del corte.** Contiene `Trunk`, `Crown` (copa), `CutFace` (oculta) y, opcional, `Parts` con `Part1`, `Part2`...
+	- **Lower**: mitad de abajo (tocón). Contiene `Trunk` y `CutFace` (oculta).
+	- **Upper**: mitad de arriba. **Su origen está a la altura del corte.** Contiene `Trunk`, `Crown` (copa), `CutFace` (oculta) y, opcional, `Parts` con `Part1`, `Part2`...
 
 **Cómo se corta:** `Upper` sale despedida alejándose del jugador y cae girando 90°; `Lower` cae hacia el otro lado. Aparecen las caras de corte (`CutFace`), esperan 1 s en el suelo y se achican en 0.35 s. Los golpes que no cortan sacuden la mitad de arriba y sueltan partes.
 
