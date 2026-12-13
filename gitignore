@@ -1,0 +1,72 @@
+# ============================================================
+# Godot 4.x
+# ============================================================
+
+# Caché que genera el editor (recursos importados, shaders compilados, ajustes del editor).
+# Se regenera sola al abrir el proyecto: NO va al repo.
+.godot/
+
+# Contraseñas y claves de exportación (Godot 4 las guarda dentro de .godot/, esto es por las dudas)
+export_credentials.cfg
+export.cfg
+
+# Traducciones compiladas a partir de los .csv
+*.translation
+
+# Godot 3 (por si queda algo viejo)
+.import/
+
+# Godot con C# (Mono)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Archivos temporales del editor al guardar escenas
+*.tmp
+
+# Exportaciones (juegos ya compilados)
+build/
+export/
+*.exe
+*.pck
+*.apk
+*.aab
+*.dmg
+*.app
+
+# ============================================================
+# macOS / sistema operativo
+# ============================================================
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# Editores de código y copias de seguridad
+# ============================================================
+.vscode/
+.idea/
+*.swp
+*~
+*.bak
+*.orig
+*.rej
+
+# ============================================================
+# Entregas comprimidas (los .zip de cambios no van al repo)
+# ============================================================
+*.zip
+
+# ============================================================
+# Lo que SÍ tiene que subirse (no agregar acá):
+#   project.godot, export_presets.cfg
+#   *.tscn, *.tres, *.gd, *.gdshader
+#   *.import  (guardan los ajustes de importación de cada imagen/modelo)
+#   *.uid     (Godot 4.4: identificadores de scripts y shaders; evitan referencias rotas al mover archivos)
+#   imágenes, modelos y audio originales
+# ============================================================
