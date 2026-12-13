@@ -1,6 +1,4 @@
 res://level_01.tscn
-res://forest_spawner.gd
-res://README.md
-res://tree_rule.gd
 res://ground.gdshader
-res://tree_rule_big.tres
+res://main.tscn
+res://player_stats.tres
