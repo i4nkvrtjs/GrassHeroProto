@@ -58,6 +58,9 @@ El bosque se regenera igual cada vez, porque la semilla del `Forest` es fija.
 - Cuando está **listo**, el cono parpadea dorado. Si no alcanza la stamina, se pone **rojo**.
 - Se ejecuta **solo al soltar**. Golpea todo lo que esté dentro del cono (2.6 m de largo, 100° de apertura), cuesta 5 de stamina y pega con el doble de daño.
 - Si se suelta antes de tiempo, o sin stamina suficiente, sale el ataque normal.
+- También **rompe las cajas de puzzle**, que reaparecen en su posición inicial. Romper cajas no gasta stamina, pero hay que tener la necesaria para cargarlo.
+
+**Puzzles de cajas (`sokoban_puzzle.tscn`).** Empiezan con el tablero lleno de pasto y sin cajas. Al cortar todo el pasto aparecen las cajas, y desde entonces el pasto no vuelve a crecer en esa partida. Dentro de un puzzle activado, el alcance de la espada es siempre `Puzzle Reach` (1.0), sin importar las mejoras.
 
 **Daño y vida.** Cada golpe resta `attack_damage` (1.0) a la vida del árbol. Un árbol de vida 1 cae de un golpe; uno de vida 3 necesita tres, salvo que se mejore el daño.
 

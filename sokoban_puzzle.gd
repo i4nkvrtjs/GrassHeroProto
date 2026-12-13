@@ -3,20 +3,29 @@ extends Node3D
 ## Puzzle estilo sokoban con cajas que se deslizan. Contenedor de las cajas (sokoban_box.tscn) y las metas
 ## (sokoban_target.tscn): arrastralas como hijos de este nodo, en cualquier parte del tablero.
 ##
+## FASES
+##  1. El tablero está lleno de pasto y las cajas no están. Hay que cortar TODO el pasto del tablero. Si la run
+##     termina antes, en la siguiente el pasto vuelve a estar completo.
+##  2. Al cortar el último, el puzzle se activa: aparecen las cajas. Desde entonces el pasto no vuelve a crecer
+##     en esa partida, se resuelva o no. Dentro del tablero la espada siempre tiene alcance "puzzle_reach".
+##
 ## REGLAS
 ##  - El jugador empuja una caja con el ataque normal. La caja se desliza en línea recta, pegada al piso,
 ##    hasta chocar con un obstáculo (pasto, árbol, roca, edificio, agua, otra caja).
+##  - El ataque cargado rompe las cajas: reaparecen en su posición inicial.
 ##  - Cuando todas las metas tienen una caja quieta encima, el puzzle queda resuelto y suelta la recompensa.
 ##
 ## DISEÑO
 ##  - Cada celda mide "cell_size". Las cajas y las metas van en los centros de celda (múltiplos de cell_size
 ##    desde este nodo). Girando el nodo se giran los ejes del puzzle.
-##  - El tablero (board_cells) queda sin pasto ni árboles, y el terreno se aplana. Poné los obstáculos a mano:
+##  - En el tablero (board_cells) no nacen árboles del bosque, y el terreno se aplana. El pasto de la fase 1 se
+##    planta solo al jugar, salvo donde haya rocas u otros objetos. Lo cortable puesto a mano queda como pared. Poné los obstáculos a mano:
 ##    rocas (rock.tscn) para paredes fijas; pasto o árboles (arrastrando sus escenas) para paredes que el
 ##    jugador puede cortar. El pasto que crece alrededor del tablero lo esconde hasta que se lo corta.
 ##  - Ojo: si cortás el pasto del borde se abre un hueco por donde puede escaparse una caja. Para un borde
 ##    permanente, cerralo con rocas.
-##  - En el editor se ve una placa celeste con el tamaño del tablero.
+##  - En el editor se ve la grilla del tablero: cada cuadrado es una celda y cada punto, su centro (ahí van las
+##    cajas, las metas y las rocas). Se ve a través del terreno y de las piezas. No aparece en el juego.
 
 signal solved
 
@@ -33,6 +42,14 @@ const DROP_SCENE := preload("res://resource_drop.tscn")
 	set(value):
 		board_cells = value
 		_update_preview()
+@export_group("Fases")
+## Pasto que llena el tablero en la fase 1. Vacío = sin fase 1: el puzzle arranca activado.
+@export var grass_scene: PackedScene = preload("res://grass.tscn")
+## Plantas por lado de cada celda (2 = 4 plantas por celda).
+@export_range(1, 4) var grass_per_side := 2
+@export var grass_scale := Vector2(2.0, 3.0)
+## Alcance (Attack Reach) de la espada dentro del tablero en la fase 2, sin importar las mejoras. 0 = no lo cambia.
+@export var puzzle_reach := 1.0
 @export_group("Recompensa")
 @export var reward_item: Resource
 @export var reward_amount := 1
@@ -47,8 +64,19 @@ const DROP_SCENE := preload("res://resource_drop.tscn")
 @export var reset_hold_time := 3.0
 ## Margen alrededor del tablero (m) que cuenta como "estar dentro".
 @export var reset_margin := 0.8
+@export_group("Vista en el editor")
+@export var show_grid := true:
+	set(value):
+		show_grid = value
+		_update_preview()
+@export var grid_color := Color(0.0, 0.25, 0.9):
+	set(value):
+		grid_color = value
+		_update_preview()
 
 var is_solved := false
+## true = fase 2 (pasto limpio, cajas en juego).
+var is_active := false
 ## Zona que aplana el terreno (la lee terrain.gd): el tablero más un margen.
 var flatten_size: Vector2:
 	get:
@@ -57,7 +85,9 @@ var flatten_size: Vector2:
 var _boxes: Array[Node] = []
 var _targets: Array[Node] = []
 var _preview: MeshInstance3D
-var _initial: Array = []   # posición inicial de cada caja (en el espacio del puzzle)
+var _grass: Array[Node] = []   # pasto de la fase 1 que falta cortar
+var _planted := false
+var _loading_registered := false
 var _walls: Array = []     # obstáculos cortables puestos a mano dentro del tablero (para restaurarlos)
 var _player: Node3D
 var _hold := 0.0
@@ -78,8 +108,13 @@ func _ready() -> void:
 	for t in get_tree().get_nodes_in_group("sokoban_target"):
 		if is_ancestor_of(t):
 			_targets.append(t)
+	is_active = grass_scene == null or Game.cleared_puzzles.has(_id())
+	if not is_active:
+		for b in _boxes:
+			b.deactivate()
+		_plant_grass()
 	_evaluate.call_deferred()
-	_record_initial_state.call_deferred()
+	_record_walls.call_deferred()
 
 
 func _exit_tree() -> void:
@@ -88,13 +123,101 @@ func _exit_tree() -> void:
 		if is_instance_valid(t):
 			t.free()
 	_clear_hint()
+	_finish_loading()
 
 
-# Guarda cómo empieza el puzzle: dónde está cada caja y qué obstáculos cortables hay adentro.
-func _record_initial_state() -> void:
-	_initial.clear()
+func _id() -> String:
+	return puzzle_id if puzzle_id != "" else str(get_path())
+
+
+func _finish_loading() -> void:
+	if _loading_registered:
+		_loading_registered = false
+		Game.end_loading()
+
+
+# ---------------------------------------------------------------- fase 1: pasto
+# Llena el tablero de pasto, con la pantalla todavía en negro.
+func _plant_grass() -> void:
+	Game.begin_loading()
+	_loading_registered = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	while _forests_busy():   # después de los bosques, para no alterar su distribución
+		await get_tree().process_frame
+
+	var blockers: Array[Node] = []
+	for n in get_tree().get_nodes_in_group("tree_exclusion"):
+		if n != self and not n.is_in_group("sokoban_box"):
+			blockers.append(n)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(_id())
+	var spacing := cell_size / float(grass_per_side)
+	var half := Vector2(board_cells) * cell_size * 0.5
+	var materials: Array = []
+	for i in board_cells.x * grass_per_side:
+		for j in board_cells.y * grass_per_side:
+			var l := Vector3(-half.x + (float(i) + 0.5) * spacing, 0.0, -half.y + (float(j) + 0.5) * spacing)
+			l += Vector3(rng.randf_range(-0.15, 0.15), 0.0, rng.randf_range(-0.15, 0.15)) * spacing
+			if _occupied(to_global(l), blockers):
+				continue
+			var g := grass_scene.instantiate() as Node3D
+			g.position = l
+			add_child(g)   # baja solo hasta el terreno (snap_to_terrain)
+			_grass.append(g)
+			if g.has_method("apply_look"):
+				if materials.is_empty():
+					var tints = g.get("tint_colors")
+					if tints is Array:
+						for c in tints:
+							materials.append(g.make_leaf_material(c))
+					if materials.is_empty():
+						materials.append(null)
+				g.apply_look(rng.randf_range(grass_scale.x, grass_scale.y), rng.randf_range(0.0, TAU), materials[rng.randi() % materials.size()])
+	_planted = true
+	_finish_loading()
+
+
+func _forests_busy() -> bool:
+	for f in get_tree().get_nodes_in_group("forest"):
+		if f.get("_loading_registered"):
+			return true
+	return false
+
+
+# ¿Hay una roca, un edificio o algo cortable puesto a mano en ese punto?
+func _occupied(p: Vector3, blockers: Array[Node]) -> bool:
+	for b in blockers:
+		if b.blocks_tree_at(p, 0.0):
+			return true
+	for r in _walls:
+		var w = r["node"]
+		if is_instance_valid(w) and Vector2(w.global_position.x - p.x, w.global_position.z - p.z).length() < 0.5:
+			return true
+	return false
+
+
+# Cuánto pasto queda. Al llegar a cero se activa el puzzle.
+func _update_phase_1() -> void:
+	if not _planted:
+		return
+	_grass = _grass.filter(func(g) -> bool: return is_instance_valid(g) and not bool(g.get("is_cut")))
+	if _grass.is_empty():
+		_activate()
+
+
+# ---------------------------------------------------------------- fase 2: puzzle activo
+func _activate() -> void:
+	is_active = true
+	Game.cleared_puzzles[_id()] = true   # el pasto no vuelve a crecer en las próximas runs
+	_clear_hint()
+	_announce("¡Puzzle activado!")
 	for b in _boxes:
-		_initial.append({"box": b, "pos": to_local(b.global_position)})
+		b.respawn(0.4)
+
+
+# Guarda qué obstáculos cortables puestos a mano hay adentro, para reponerlos al reiniciar.
+func _record_walls() -> void:
 	# el pasto del bosque no nace dentro del tablero: solo hay lo que se puso a mano
 	for n in get_tree().get_nodes_in_group("cuttable"):
 		var node := n as Node3D
@@ -115,15 +238,35 @@ func _clear_hint() -> void:
 		Dialogue.clear_hold(str(get_instance_id()))
 
 
-# Dentro del tablero: mantener E el tiempo indicado reinicia el puzzle.
 func _process(delta: float) -> void:
-	if Engine.is_editor_hint() or reset_hold_time <= 0.0:
+	if Engine.is_editor_hint():
 		return
+	if not is_active:
+		_update_phase_1()
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player") as Node3D
 		if _player == null:
 			return
-	if not _player_inside() or Dialogue.active or not bool(_player.get("controls_enabled")):
+	var inside := _player_inside()
+	if is_active and puzzle_reach > 0.0:
+		if inside:
+			_player.force_reach(self, puzzle_reach)
+		else:
+			_player.release_reach(self)
+	if not is_active:
+		if inside and _planted and not Dialogue.active:
+			Dialogue.set_hold(str(get_instance_id()), "Cortá todo el pasto para activar el puzzle (quedan %d)" % _grass.size(), 0.0, false)
+			_showing = true
+		else:
+			_clear_hint()
+		return
+	if reset_hold_time > 0.0:
+		_update_reset(delta, inside)
+
+
+# Dentro del tablero: mantener E el tiempo indicado reinicia el puzzle.
+func _update_reset(delta: float, inside: bool) -> void:
+	if not inside or Dialogue.active or not bool(_player.get("controls_enabled")):
 		_hold = 0.0
 		_wait_release = false
 		_clear_hint()
@@ -150,10 +293,9 @@ func _process(delta: float) -> void:
 # Deja el puzzle como al empezar: cajas en su lugar y obstáculos cortables repuestos.
 # La recompensa no se reinicia (si ya la dio, no vuelve a darla).
 func reset() -> void:
-	for r in _initial:
-		var b = r["box"]
+	for b in _boxes:
 		if is_instance_valid(b):
-			b.reset_to(to_global(r["pos"]))
+			b.respawn()
 	for r in _walls:
 		var cur = r["node"]
 		var damaged := false
@@ -205,7 +347,7 @@ func on_box_stopped(_box) -> void:
 
 
 func _evaluate() -> void:
-	if _targets.is_empty():
+	if _targets.is_empty() or not is_active:
 		return
 	var all_ok := true
 	for t in _targets:
@@ -226,7 +368,7 @@ func _evaluate() -> void:
 func _solve() -> void:
 	is_solved = true
 	solved.emit()
-	var id := puzzle_id if puzzle_id != "" else str(get_path())
+	var id := _id()
 	var pays := reward_item != null and (not reward_once or not Game.solved_puzzles.has(id))
 	Game.solved_puzzles[id] = true
 	_announce("¡Puzzle resuelto!")
@@ -265,20 +407,47 @@ func _announce(text: String) -> void:
 	tw.chain().tween_callback(l.queue_free)
 
 
-# Placa celeste que muestra el tablero en el editor (no se guarda en la escena).
+# ---------------------------------------------------------------- editor
+# Grilla del tablero: fondo, líneas entre celdas, borde y centros. No se guarda en la escena.
 func _update_preview() -> void:
 	if not Engine.is_editor_hint() or not is_node_ready():
 		return
 	if _preview != null:
 		_preview.queue_free()
-	var box := BoxMesh.new()
-	box.size = Vector3(board_cells.x * cell_size, 0.05, board_cells.y * cell_size)
+		_preview = null
+	if not show_grid or board_cells.x < 1 or board_cells.y < 1 or cell_size <= 0.0:
+		return
+
+	var half := Vector2(board_cells) * cell_size * 0.5
 	var mat := StandardMaterial3D.new()
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.4, 0.8, 1.0, 0.25)
-	box.material = mat
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.vertex_color_use_as_albedo = true
+	mat.no_depth_test = true   # se ve aunque el terreno o una pieza la tapen
+
+	var im := ImmediateMesh.new()
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES, mat)
+	_add_quad(im, Vector2.ZERO, half, Color(0.4, 0.8, 1.0, 0.2))
+	for i in board_cells.x + 1:
+		var w := 0.05 if i == 0 or i == board_cells.x else 0.02
+		_add_quad(im, Vector2(-half.x + float(i) * cell_size, 0.0), Vector2(w, half.y + w), Color(grid_color, 0.9))
+	for j in board_cells.y + 1:
+		var w := 0.05 if j == 0 or j == board_cells.y else 0.02
+		_add_quad(im, Vector2(0.0, -half.y + float(j) * cell_size), Vector2(half.x + w, w), Color(grid_color, 0.9))
+	for i in board_cells.x:
+		for j in board_cells.y:
+			_add_quad(im, Vector2(-half.x, -half.y) + Vector2(i + 0.5, j + 0.5) * cell_size, Vector2(0.06, 0.06), Color(grid_color, 0.9))
+	im.surface_end()
+
 	_preview = MeshInstance3D.new()
-	_preview.mesh = box
+	_preview.mesh = im
 	_preview.position.y = 0.03
-	add_child(_preview)
+	_preview.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_preview, false, Node.INTERNAL_MODE_BACK)
+
+
+func _add_quad(im: ImmediateMesh, center: Vector2, half: Vector2, color: Color) -> void:
+	for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		im.surface_set_color(color)
+		im.surface_add_vertex(Vector3(center.x + c.x * half.x, 0.0, center.y + c.y * half.y))

@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://building.gd" id="1_b"]
 [ext_resource type="Shader" path="res://cutout.gdshader" id="2_cutout"]
@@ -56,6 +56,9 @@ size = Vector3(2.2, 2.2, 0.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_interior"]
 size = Vector3(5.6, 2, 4.6)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_roof"]
+points = PackedVector3Array(-3.4, -0.6, -2.9, 3.4, -0.6, -2.9, 0, 0.6, -2.9, -3.4, -0.6, 2.9, 3.4, -0.6, 2.9, 0, 0.6, 2.9)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_item"]
 radius = 0.9
@@ -143,6 +146,11 @@ shape = SubResource("BoxShape3D_door")
 [node name="Roof" type="MeshInstance3D" parent="."]
 position = Vector3(0, 2.8, 0)
 mesh = SubResource("PrismMesh_roof")
+
+[node name="Body" type="StaticBody3D" parent="Roof"]
+
+[node name="Shape" type="CollisionShape3D" parent="Roof/Body"]
+shape = SubResource("ConvexPolygonShape3D_roof")
 
 [node name="Interior" type="Area3D" parent="."]
 

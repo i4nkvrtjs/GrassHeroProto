@@ -11,6 +11,7 @@ extends CharacterBody3D
 ## llenando y la espada crece; cuando está listo parpadea). Se ejecuta AL SOLTAR el botón: corta lo que
 ## esté dentro del cono (special_range / special_angle) y cuesta special_cost de stamina.
 ## Si se suelta antes de tiempo (o sin stamina para el especial), sale el ataque normal.
+## El especial también rompe las cajas de puzzle (sokoban_box.gd): vuelven a su posición inicial. No gasta stamina.
 
 signal hit_landed(count: int)
 
@@ -49,6 +50,8 @@ var _rest_sword_rot := Vector3.ZERO
 
 var _prev_swing := 0.0
 var _reach := 0.73
+var _reach_owner: Object = null     # quién está fijando el alcance (un puzzle), o null
+var _forced_reach := 0.0
 var _blade_base := 0.11             # dónde empieza la hoja (se lee de la escena)
 var _blade_mesh_len := 0.0
 var _charging := false
@@ -92,11 +95,29 @@ func _ready() -> void:
 func _apply_stats() -> void:
 	var atk_speed: float = Game.stats.attack_speed
 	var stat_reach: float = Game.stats.attack_reach
+	if _reach_owner != null:
+		stat_reach = _forced_reach
 	anim.speed_scale = atk_speed
 	_reach = maxf(stat_reach, _blade_base + 0.1)
 	trail_tip.position.z = -_reach
 	_apply_blade()
 	_build_special_mesh()
+
+
+# Fija el alcance de la espada sin tocar las stats (dentro de un puzzle). owner distingue quién lo pide.
+func force_reach(owner_obj: Object, reach: float) -> void:
+	if _reach_owner == owner_obj and is_equal_approx(_forced_reach, reach):
+		return
+	_reach_owner = owner_obj
+	_forced_reach = reach
+	_apply_stats()
+
+
+# Vuelve al alcance de las stats (solo si lo había fijado el mismo owner).
+func release_reach(owner_obj: Object) -> void:
+	if _reach_owner == owner_obj:
+		_reach_owner = null
+		_apply_stats()
 
 
 # Largo visible de la hoja: chico en reposo, completo (= alcance) durante el ataque.
@@ -320,26 +341,33 @@ func _hit_cone() -> void:
 	fwd = fwd.normalized()
 	var origin := visual.global_position
 
-	_query_shape.radius = range_m + hit_tolerance
+	_query_shape.radius = range_m + maxf(hit_tolerance, 0.55)
 	_query.transform = Transform3D(Basis.IDENTITY, origin + Vector3(0.0, 0.5, 0.0))
 	var count := 0
 	for h in get_world_3d().direct_space_state.intersect_shape(_query, 128):
 		var t := h["collider"] as Node3D
-		if t == null or not (t.has_method("hit") or t.has_method("cut")):
+		if t == null or not (t.has_method("hit") or t.has_method("cut") or t.has_method("break_box")):
 			continue
+		var tol := hit_tolerance
+		var big = t.get("hit_radius")   # los objetos grandes (cajas) se alcanzan desde más lejos
+		if big != null:
+			tol = maxf(tol, float(big))
 		var d := t.global_position - origin
 		d.y = 0.0
 		var dist := d.length()
-		if dist > range_m + hit_tolerance:
+		if dist > range_m + tol:
 			continue
 		var dir := fwd
 		if dist > 0.001:
 			dir = d / dist
-		if dist > hit_tolerance:
-			var margin := asin(clampf(hit_tolerance / dist, 0.0, 1.0))
+		if dist > tol:
+			var margin := asin(clampf(tol / dist, 0.0, 1.0))
 			if acos(clampf(fwd.dot(dir), -1.0, 1.0)) > half + margin:
 				continue
 		if not _line_clear_to(t):
+			continue
+		if t.has_method("break_box"):
+			t.break_box(dir)   # caja de puzzle: se rompe y vuelve a su posición inicial
 			continue
 		if _is_blocked(t):
 			t.on_blocked_hit(dir)   # el haz no lo corta: solo sacudón y chispas, sin rebote

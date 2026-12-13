@@ -16,6 +16,7 @@ extends StaticBody3D
 
 func _ready() -> void:
 	add_to_group("tree_exclusion")
+	add_to_group("box_obstacle")   # frena las cajas aunque por el desnivel parezca un escalón bajo
 	_apply()
 	if not Engine.is_editor_hint() and snap_to_terrain:
 		var terrain = get_tree().get_first_node_in_group("terrain")

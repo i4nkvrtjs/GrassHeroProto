@@ -22,6 +22,7 @@ var levels: Dictionary = {}   # id de mejora -> nivel comprado
 var maps: Dictionary = {}              # mapa de cada nivel explorado: clave de layout -> datos (ver map_recorder.gd)
 var current_map_key := ""
 var solved_puzzles: Dictionary = {}    # puzzles ya resueltos (cada uno paga su recompensa una sola vez por partida)
+var cleared_puzzles: Dictionary = {}   # puzzles cuyo pasto ya se limpió: en las próximas runs arrancan activados (fase 2)
 var collected_pickups: Dictionary = {}   # recursos colocados a mano en el nivel que ya se recogieron
 var _changing := false
 var _loading := 0   # cuántos sistemas siguen armando la escena (ver begin_loading)

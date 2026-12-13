@@ -16,7 +16,7 @@
 [ext_resource type="PackedScene" path="res://town_gate.tscn" id="15_gate"]
 [ext_resource type="PackedScene" path="res://tree_hard.tscn" id="16_ygp6w"]
 [ext_resource type="PackedScene" path="res://sokoban_box.tscn" id="17_rhow8"]
-[ext_resource type="PackedScene" path="res://sokoban_demo.tscn" id="17_xna0i"]
+[ext_resource type="PackedScene" uid="uid://dxaf18wofxvf4" path="res://sokoban_demo.tscn" id="17_xna0i"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
 render_priority = 0
@@ -37,7 +37,7 @@ height_scale = 10.0
 material = SubResource("ShaderMaterial_ground")
 
 [node name="PlayerStart" type="Marker3D" parent="." groups=["player_start"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.620087, 1.9707389, 33.598663)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.42421, 4.649512, -1.7058754)
 
 [node name="TownGate" parent="." instance=ExtResource("15_gate")]
 transform = Transform3D(0.707106, 0, 0.707108, 0, 1, 0, -0.707108, 0, 0.707106, 24.525211, 1.2, 30.925472)
@@ -59,7 +59,7 @@ building_scene = ExtResource("6_building")
 dialogue = ExtResource("8_d2")
 
 [node name="Building3" type="Marker3D" parent="Buildings" groups=["terrain_flatten"]]
-transform = Transform3D(-1, 0, -7.23998e-06, 0, 1, 0, 7.23998e-06, 0, -1, -12.237686, 0, 12.632938)
+transform = Transform3D(-1, 0, -7.23998e-06, 0, 1, 0, 7.23998e-06, 0, -1, -12.237686, 0, 13.459475)
 gizmo_extents = 1.5
 script = ExtResource("5_marker")
 building_scene = ExtResource("6_building")
@@ -68,7 +68,7 @@ dialogue = ExtResource("9_d3")
 [node name="Bridges" type="Node3D" parent="."]
 
 [node name="Bridge2" parent="Bridges" instance=ExtResource("14_bridge")]
-transform = Transform3D(0.8915526, 0, -0.45291716, 0, 1, 0, 0.45291716, 0, 0.8915526, 11.632634, 2.967796, 4.739732)
+transform = Transform3D(0.9815205, 0, -0.19135721, 0, 1, 0, 0.19135721, 0, 0.9815205, 12.117791, 2.967796, 4.7199364)
 
 [node name="Bridge3" parent="Bridges" instance=ExtResource("14_bridge")]
 transform = Transform3D(0.53096914, 0, 0.019052085, 0, 1, 0, -0.010222862, 0, 0.98955363, -21.23549, 7.6796746, 7.2256556)
@@ -96,7 +96,7 @@ max_slope_degrees = 70.0
 [node name="Trees" type="Node3D" parent="."]
 
 [node name="BigTreeDemo" parent="Trees" instance=ExtResource("13_big")]
-transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 14.276194, 3.4170294, 30.59349)
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 14.6915, 3.4170294, 29.891651)
 
 [node name="BigTreeDemo2" parent="Trees" instance=ExtResource("13_big")]
 transform = Transform3D(0.58090186, 0, 0.8139736, 0, 1, 0, -0.8139736, 0, 0.58090186, 17.797201, 3.4170294, 30.267033)
@@ -105,7 +105,7 @@ transform = Transform3D(0.58090186, 0, 0.8139736, 0, 1, 0, -0.8139736, 0, 0.5809
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.241432, 3.4170294, 31.099228)
 
 [node name="BigTreeDemo4" parent="Trees" instance=ExtResource("13_big")]
-transform = Transform3D(0.8713528, 0, 1.2209604, 0, 1.5, 0, -1.2209604, 0, 0.8713528, 15.437168, 3.4170294, 28.551323)
+transform = Transform3D(0.8713528, 0, 1.2209604, 0, 1.5, 0, -1.2209604, 0, 0.8713528, 15.111025, 3.4170294, 28.551323)
 
 [node name="BigTreeDemo5" parent="Trees" instance=ExtResource("13_big")]
 transform = Transform3D(0.98157054, 0, -0.19110025, 0, 1, 0, 0.19110025, 0, 0.98157054, 16.170683, 3.4170294, 29.562897)
@@ -117,25 +117,25 @@ transform = Transform3D(0.5080227, 0, 0.4815734, 0, 0.7, 0, -0.4815734, 0, 0.508
 transform = Transform3D(0.98157054, 0, -0.19110025, 0, 1, 0, 0.19110025, 0, 0.98157054, 13.521728, 3.4170294, 29.047176)
 
 [node name="BigTreeDemo31" parent="Trees" instance=ExtResource("13_big")]
-transform = Transform3D(0.4357276, 0, 1.4353193, 0, 1.5, 0, -1.4353193, 0, 0.4357276, 11.807933, 3.4170294, 30.573082)
+transform = Transform3D(0.4357276, 0, 1.4353193, 0, 1.5, 0, -1.4353193, 0, 0.4357276, 12.854543, 3.4170294, 30.240128)
 
 [node name="BigTreeDemo32" parent="Trees" instance=ExtResource("13_big")]
 transform = Transform3D(-0.6101314, 0, 0.7923003, 0, 1, 0, -0.7923003, 0, -0.6101314, 12.5183525, 3.4170294, 27.10907)
 
 [node name="BigTreeDemo33" parent="Trees" instance=ExtResource("13_big")]
-transform = Transform3D(-0.91519713, 0, 1.1884505, 0, 1.5, 0, -1.1884505, 0, -0.91519713, 10.191071, 3.4170294, 28.86895)
+transform = Transform3D(-0.91519713, 0, 1.1884505, 0, 1.5, 0, -1.1884505, 0, -0.91519713, 11.529344, 3.4170294, 28.909933)
 
 [node name="BigTreeDemo34" parent="Trees" instance=ExtResource("13_big")]
 transform = Transform3D(0.4679915, 0, 0.88373303, 0, 1, 0, -0.88373303, 0, 0.4679915, 10.109136, 3.4170294, 30.845833)
 
 [node name="BigTreeDemo35" parent="Trees" instance=ExtResource("13_big")]
-transform = Transform3D(0.4357276, 0, 1.4353193, 0, 1.5, 0, -1.4353193, 0, 0.4357276, 8.329538, 3.4170294, 27.505447)
+transform = Transform3D(0.4357276, 0, 1.4353193, 0, 1.5, 0, -1.4353193, 0, 0.4357276, 11.89531, 3.4170294, 25.97449)
 
 [node name="BigTreeDemo36" parent="Trees" instance=ExtResource("13_big")]
 transform = Transform3D(-0.6101314, 0, 0.7923003, 0, 1, 0, -0.7923003, 0, -0.6101314, 9.039958, 3.4170294, 24.041435)
 
 [node name="BigTreeDemo37" parent="Trees" instance=ExtResource("13_big")]
-transform = Transform3D(-0.91519713, 0, 1.1884505, 0, 1.5, 0, -1.1884505, 0, -0.91519713, 6.712676, 3.4170294, 25.801315)
+transform = Transform3D(-0.91519713, 0, 1.1884505, 0, 1.5, 0, -1.1884505, 0, -0.91519713, 9.642068, 3.4170294, 23.564846)
 
 [node name="BigTreeDemo38" parent="Trees" instance=ExtResource("13_big")]
 transform = Transform3D(0.4679915, 0, 0.88373303, 0, 1, 0, -0.88373303, 0, 0.4679915, 6.630741, 3.4170294, 27.778198)
@@ -156,13 +156,13 @@ transform = Transform3D(0.4679915, 0, 0.88373303, 0, 1, 0, -0.88373303, 0, 0.467
 transform = Transform3D(1.0886202, 0, 1.031943, 0, 1.5, 0, -1.031943, 0, 1.0886202, 12.558903, 3.4170294, 28.011906)
 
 [node name="BigTreeDemo9" parent="Trees" instance=ExtResource("13_big")]
-transform = Transform3D(0.9423674, 0, -0.33458, 0, 1, 0, 0.33458, 0, 0.9423674, 23.964397, 3.4170294, 25.108482)
+transform = Transform3D(0.9423674, 0, -0.33458, 0, 1, 0, 0.33458, 0, 0.9423674, 23.964397, 3.4170294, 22.861574)
 
 [node name="BigTreeDemo10" parent="Trees" instance=ExtResource("13_big")]
 transform = Transform3D(0.81976223, 0, 0.5727041, 0, 1, 0, -0.5727041, 0, 0.81976223, 23.12929, 3.4170294, 23.914095)
 
 [node name="BigTreeDemo11" parent="Trees" instance=ExtResource("13_big")]
-transform = Transform3D(0.6596572, 0, -0.23420598, 0, 0.7, 0, 0.23420598, 0, 0.6596572, 21.42124, 3.4170294, 24.205553)
+transform = Transform3D(0.6596572, 0, -0.23420598, 0, 0.7, 0, 0.23420598, 0, 0.6596572, 21.42124, 3.4170294, 23.559776)
 
 [node name="BigTreeDemo17" parent="Trees" instance=ExtResource("13_big")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 13.934167, 3.4170294, 27.223028)
@@ -201,7 +201,7 @@ transform = Transform3D(0.81976223, 0, 0.5727041, 0, 1, 0, -0.5727041, 0, 0.8197
 transform = Transform3D(0.6596572, 0, -0.23420598, 0, 0.7, 0, 0.23420598, 0, 0.6596572, 16.415283, 3.4170294, 20.329353)
 
 [node name="BigTreeDemo12" parent="Trees" instance=ExtResource("13_big")]
-transform = Transform3D(0.81976223, 0, 0.5727041, 0, 1, 0, -0.5727041, 0, 0.81976223, 20.622623, 3.4170294, 23.038921)
+transform = Transform3D(0.81976223, 0, 0.5727041, 0, 1, 0, -0.5727041, 0, 0.81976223, 20.622623, 3.4170294, 22.06696)
 
 [node name="BigTreeDemo13" parent="Trees" instance=ExtResource("13_big")]
 transform = Transform3D(1.2915926, 0, -0.76275074, 0, 1.5, 0, 0.76275074, 0, 1.2915926, 21.868593, 3.4170275, 22.734095)
@@ -210,7 +210,19 @@ transform = Transform3D(1.2915926, 0, -0.76275074, 0, 1.5, 0, 0.76275074, 0, 1.2
 transform = Transform3D(1.4159954, 0, 0.4949314, 0, 1.5, 0, -0.4949314, 0, 1.4159954, 20.245617, 3.4170294, 20.392086)
 
 [node name="BigTreeDemo43" parent="Trees" instance=ExtResource("13_big")]
-transform = Transform3D(0.4357276, 0, 1.4353193, 0, 1.5, 0, -1.4353193, 0, 0.4357276, 19.939314, 3.4170294, 17.304422)
+transform = Transform3D(0.4357276, 0, 1.4353193, 0, 1.5, 0, -1.4353193, 0, 0.4357276, 19.939314, 3.4535913, 17.304422)
+
+[node name="BigTreeDemo49" parent="Trees" instance=ExtResource("13_big")]
+transform = Transform3D(-0.6468031, 0, -0.762657, 0, 1, 0, 0.762657, 0, -0.6468031, 19.555769, 3.4170294, 12.684281)
+
+[node name="BigTreeDemo50" parent="Trees" instance=ExtResource("13_big")]
+transform = Transform3D(-1.4432985, 0, 0.40852118, 0, 1.5, 0, -0.40852118, 0, -1.4432985, 18.180948, 3.4170275, 15.511036)
+
+[node name="BigTreeDemo51" parent="Trees" instance=ExtResource("13_big")]
+transform = Transform3D(-1.2431757, 0, -0.8393535, 0, 1.5000005, 0, 0.8393535, 0, -1.2431757, 20.347046, 3.4170294, 14.207837)
+
+[node name="BigTreeDemo52" parent="Trees" instance=ExtResource("13_big")]
+transform = Transform3D(-0.05567199, 0, -1.4989665, 0, 1.5, 0, 1.4989665, 0, -0.05567199, 21.429886, 3.4535913, 16.671839)
 
 [node name="BigTreeDemo44" parent="Trees" instance=ExtResource("13_big")]
 transform = Transform3D(0.9423674, 0, -0.33458, 0, 1, 0, 0.33458, 0, 0.9423674, 19.768972, 3.4170294, 19.522799)
@@ -240,16 +252,19 @@ transform = Transform3D(1.3711475, 0, 0.6082388, 0, 1.5, 0, -0.6082388, 0, 1.371
 transform = Transform3D(1.3711475, 0, 0.6082388, 0, 1.5, 0, -0.6082388, 0, 1.3711475, 16.489038, 3.4170294, 18.72084)
 
 [node name="TreeHard" parent="Trees" instance=ExtResource("16_ygp6w")]
-transform = Transform3D(1.7851874, 0, -0.9017239, 0, 2, 0, 0.9017239, 0, 1.7851874, 8.263453, 2.940444, 8.61135)
+transform = Transform3D(1.954795, 0, -0.4228202, 0, 2, 0, 0.4228202, 0, 1.954795, 10.463738, 2.940444, 9.294613)
 
 [node name="TreeHard2" parent="Trees" instance=ExtResource("16_ygp6w")]
-transform = Transform3D(1.7851874, 0, -0.9017239, 0, 2, 0, 0.9017239, 0, 1.7851874, 8.991095, 2.940444, 8.978893)
+transform = Transform3D(1.954795, 0, -0.4228202, 0, 2, 0, 0.4228202, 0, 1.954795, 11.260512, 2.940444, 9.466955)
 
 [node name="TreeHard3" parent="Trees" instance=ExtResource("16_ygp6w")]
-transform = Transform3D(1.7851874, 0, -0.9017239, 0, 2, 0, 0.9017239, 0, 1.7851874, 9.7708645, 2.940444, 9.372766)
+transform = Transform3D(1.954795, 0, -0.4228202, 0, 2, 0, 0.4228202, 0, 1.954795, 12.114367, 2.940444, 9.651642)
 
 [node name="SokobanDemo" parent="." instance=ExtResource("17_xna0i")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.447235, 7.1412144, 24.668474)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.300493, 7.1412144, 24.668474)
+grass_per_side = null
+grass_scale = null
+puzzle_reach = null
 
 [node name="SokobanBox2" parent="." instance=ExtResource("17_rhow8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.280062, 8.511991, 3.9661777)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.3222, 8.274483, 3.4975743)
