@@ -16,11 +16,6 @@ export.cfg
 # Godot 3 (por si queda algo viejo)
 .import/
 
-# Godot con C# (Mono)
-.mono/
-data_*/
-mono_crash.*.json
-
 # Archivos temporales del editor al guardar escenas
 *.tmp
 
