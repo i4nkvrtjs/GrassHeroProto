@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://bepne8qv5tfj8"]
+[gd_scene load_steps=19 format=3 uid="uid://bepne8qv5tfj8"]
 
 [ext_resource type="Script" uid="uid://ingyjgi3gu8a" path="res://terrain.gd" id="1_terrain"]
 [ext_resource type="Texture2D" uid="uid://btetab0evpjk4" path="res://level_01_heightmap.png" id="2_heightmap"]
@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://bridge.tscn" id="14_bridge"]
 [ext_resource type="PackedScene" path="res://town_gate.tscn" id="15_gate"]
 [ext_resource type="PackedScene" path="res://tree_hard.tscn" id="16_ygp6w"]
+[ext_resource type="PackedScene" path="res://sokoban_box.tscn" id="17_rhow8"]
 [ext_resource type="PackedScene" path="res://sokoban_demo.tscn" id="17_xna0i"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
@@ -32,6 +33,7 @@ shader_parameter/rock_end = 0.12
 script = ExtResource("1_terrain")
 heightmap = ExtResource("2_heightmap")
 size = Vector2(60, 72.5)
+height_scale = 10.0
 material = SubResource("ShaderMaterial_ground")
 
 [node name="PlayerStart" type="Marker3D" parent="." groups=["player_start"]]
@@ -43,21 +45,21 @@ transform = Transform3D(0.707106, 0, 0.707108, 0, 1, 0, -0.707108, 0, 0.707106, 
 [node name="Buildings" type="Node3D" parent="."]
 
 [node name="Building1" type="Marker3D" parent="Buildings" groups=["terrain_flatten"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.450535, 0, 2.070797)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.481247, 1.8370295, -3.5825553)
 gizmo_extents = 1.5
 script = ExtResource("5_marker")
 building_scene = ExtResource("6_building")
 dialogue = ExtResource("7_d1")
 
 [node name="Building2" type="Marker3D" parent="Buildings" groups=["terrain_flatten"]]
-transform = Transform3D(-3.61999e-06, 0, 1, 0, 1, 0, -1, 0, -3.61999e-06, -5.439267, 0, 5.333452)
+transform = Transform3D(-3.61999e-06, 0, 1, 0, 1, 0, -1, 0, -3.61999e-06, -1.0275917, 0, 3.556983)
 gizmo_extents = 1.5
 script = ExtResource("5_marker")
 building_scene = ExtResource("6_building")
 dialogue = ExtResource("8_d2")
 
 [node name="Building3" type="Marker3D" parent="Buildings" groups=["terrain_flatten"]]
-transform = Transform3D(-1, 0, -7.23998e-06, 0, 1, 0, 7.23998e-06, 0, -1, -20.822824, 0, 13.129145)
+transform = Transform3D(-1, 0, -7.23998e-06, 0, 1, 0, 7.23998e-06, 0, -1, -12.237686, 0, 12.632938)
 gizmo_extents = 1.5
 script = ExtResource("5_marker")
 building_scene = ExtResource("6_building")
@@ -66,7 +68,10 @@ dialogue = ExtResource("9_d3")
 [node name="Bridges" type="Node3D" parent="."]
 
 [node name="Bridge2" parent="Bridges" instance=ExtResource("14_bridge")]
-transform = Transform3D(0.8915526, 0, -0.45291716, 0, 1, 0, 0.45291716, 0, 0.8915526, 11.100395, 1.2, 5.147852)
+transform = Transform3D(0.8915526, 0, -0.45291716, 0, 1, 0, 0.45291716, 0, 0.8915526, 11.632634, 2.967796, 4.739732)
+
+[node name="Bridge3" parent="Bridges" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.53096914, 0, 0.019052085, 0, 1, 0, -0.010222862, 0, 0.98955363, -21.23549, 7.6796746, 7.2256556)
 
 [node name="Forest" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.737173, 0.94491386, 21.592035)
@@ -79,11 +84,11 @@ scale_range = Vector2(3, 2)
 max_slope_degrees = 70.0
 
 [node name="Forest2" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.780138, 0.94491386, 13.7914505)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.780138, 0.94491386, 13.278032)
 script = ExtResource("10_forest")
-area_size = Vector2(25, 35)
+area_size = Vector2(25, 40)
 tree_scene = ExtResource("11_pl2qr")
-count = 200
+count = 500
 extra_trees = Array[Resource]([ExtResource("12_rule")])
 scale_range = Vector2(3, 2)
 max_slope_degrees = 70.0
@@ -235,13 +240,16 @@ transform = Transform3D(1.3711475, 0, 0.6082388, 0, 1.5, 0, -0.6082388, 0, 1.371
 transform = Transform3D(1.3711475, 0, 0.6082388, 0, 1.5, 0, -0.6082388, 0, 1.3711475, 16.489038, 3.4170294, 18.72084)
 
 [node name="TreeHard" parent="Trees" instance=ExtResource("16_ygp6w")]
-transform = Transform3D(1.7851874, 0, -0.9017239, 0, 2, 0, 0.9017239, 0, 1.7851874, 8.263453, 0, 8.61135)
+transform = Transform3D(1.7851874, 0, -0.9017239, 0, 2, 0, 0.9017239, 0, 1.7851874, 8.263453, 2.940444, 8.61135)
 
 [node name="TreeHard2" parent="Trees" instance=ExtResource("16_ygp6w")]
-transform = Transform3D(1.7851874, 0, -0.9017239, 0, 2, 0, 0.9017239, 0, 1.7851874, 8.991095, 0, 8.978893)
+transform = Transform3D(1.7851874, 0, -0.9017239, 0, 2, 0, 0.9017239, 0, 1.7851874, 8.991095, 2.940444, 8.978893)
 
 [node name="TreeHard3" parent="Trees" instance=ExtResource("16_ygp6w")]
-transform = Transform3D(1.7851874, 0, -0.9017239, 0, 2, 0, 0.9017239, 0, 1.7851874, 9.7708645, 0, 9.372766)
+transform = Transform3D(1.7851874, 0, -0.9017239, 0, 2, 0, 0.9017239, 0, 1.7851874, 9.7708645, 2.940444, 9.372766)
 
 [node name="SokobanDemo" parent="." instance=ExtResource("17_xna0i")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.775425, 5.5843616, 25.169188)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.447235, 7.1412144, 24.668474)
+
+[node name="SokobanBox2" parent="." instance=ExtResource("17_rhow8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.280062, 8.511991, 3.9661777)

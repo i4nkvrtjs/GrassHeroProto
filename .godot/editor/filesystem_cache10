@@ -1,5 +1,5 @@
 63f7b34db8d8cdea90c76aacccf841ec
-::res://::1797184220
+::res://::1797192076
 attack_util.gd::GDScript::6456460449356240506::1796422457::0::1::::<>RefCounted<><>0<>0<><>::
 bridge.gd::GDScript::4511826199718401512::1795894400::0::1::::<>StaticBody3D<><>0<>0<><>::
 bridge.tscn::PackedScene::-1::1795894400::0::1::::<><><>0<>0<><>::res://bridge.gd<>res://cutout.gdshader
@@ -17,7 +17,7 @@ companion_stats.gd::GDScript::1506583943891988018::1796422457::0::1::::Companion
 companion_stats.tres::Resource/CompanionStats::8935025157221581868::1796422458::0::1::::<><><>0<>0<><>::uid://vp2hnmksttsk::::res://companion_stats.gd
 crystal.tres::Resource/ItemData::-1::1796422458::0::1::::<><><>0<>0<><>::res://item_data.gd<>res://crystal_icon.png
 crystal_drop.tscn::PackedScene::-1::1796422458::0::1::::<><><>0<>0<><>::res://resource_drop.tscn<>res://crystal.tres
-crystal_icon.png::CompressedTexture2D/CompressedTexture2D::5715459651128315111::1796422458::1797098447::1::::<><><>0<>0<>b0b56ea8b73e111aeb6565110b0de009<>res://.godot/imported/crystal_icon.png-dd1d75958d2a552664b313edf544a0f2.ctex::
+crystal_icon.png::CompressedTexture2D/CompressedTexture2D::5715459651128315111::1796422458::1797186195::1::::<><><>0<>0<>b0b56ea8b73e111aeb6565110b0de009<>res://.godot/imported/crystal_icon.png-dd1d75958d2a552664b313edf544a0f2.ctex::
 cutout.gdshader::Shader::6178452425761253555::1795710245::0::1::::<><><>0<>0<><>::
 cuttable_tree.gd::GDScript::8428961241448249075::1796422458::0::1::::<>StaticBody3D<><>0<>0<><>::
 dialogue_box.gd::GDScript::417817514453887791::1797104205::0::1::::<>CanvasLayer<><>0<>0<><>::
@@ -41,10 +41,10 @@ hit_spark.tscn::PackedScene::-1::1796422458::0::1::::<><><>0<>0<><>::
 interaction_point.gd::GDScript::5722249257467614641::1795710245::0::1::::<>Area3D<><>0<>0<><>::
 inventory.gd::GDScript::1157241805407949101::1795710245::0::1::::<>Node<><>0<>0<><>::
 item_data.gd::GDScript::111114538513344379::1797104205::0::1::::ItemData<>Resource<><>0<>0<><>::
-level_01.tscn::PackedScene::2698939947620123135::1797184220::0::1::::<><><>0<>0<><>::uid://ingyjgi3gu8a::::res://terrain.gd<>uid://btetab0evpjk4::::res://level_01_heightmap.png<>uid://bm6qmre1cy3jf::::res://ground.gdshader<>uid://c3nu10a1awn1q::::res://building_marker.gd<>res://building.tscn<>uid://c86hmem5u6htg::::res://dialogue_house1.tres<>res://dialogue_house2.tres<>res://dialogue_house3.tres<>uid://d0es1i6hah22w::::res://forest_spawner.gd<>uid://dgx208cbfrunj::::res://grass.tscn<>uid://c4mqpjvfc6xfn::::res://tree_rule_big.tres<>uid://qmp3rvnuauso::::res://tree_big.tscn<>res://bridge.tscn<>res://town_gate.tscn<>res://tree_hard.tscn<>res://sokoban_demo.tscn
-level_01_heightmap.png::CompressedTexture2D/CompressedTexture2D::3729419938048383901::1797184611::1797184637::1::::<><><>0<>0<>84be702fab78f8fe9d383a573c92d5d9<>res://.godot/imported/level_01_heightmap.png-63258d4fb56c6b58fd15ea7b191c6a02.ctex::
+level_01.tscn::PackedScene::2698939947620123135::1797192076::0::1::::<><><>0<>0<><>::uid://ingyjgi3gu8a::::res://terrain.gd<>uid://btetab0evpjk4::::res://level_01_heightmap.png<>uid://bm6qmre1cy3jf::::res://ground.gdshader<>uid://c3nu10a1awn1q::::res://building_marker.gd<>res://building.tscn<>uid://c86hmem5u6htg::::res://dialogue_house1.tres<>res://dialogue_house2.tres<>res://dialogue_house3.tres<>uid://d0es1i6hah22w::::res://forest_spawner.gd<>uid://dgx208cbfrunj::::res://grass.tscn<>uid://c4mqpjvfc6xfn::::res://tree_rule_big.tres<>uid://qmp3rvnuauso::::res://tree_big.tscn<>res://bridge.tscn<>res://town_gate.tscn<>res://tree_hard.tscn<>res://sokoban_box.tscn<>res://sokoban_demo.tscn
+level_01_heightmap.png::CompressedTexture2D/CompressedTexture2D::3729419938048383901::1797192160::1797192168::1::::<><><>0<>0<>84be702fab78f8fe9d383a573c92d5d9<>res://.godot/imported/level_01_heightmap.png-63258d4fb56c6b58fd15ea7b191c6a02.ctex::
 main.gd::GDScript::4593961491436812397::1797104205::0::1::::<>Node3D<><>0<>0<><>::
-main.tscn::PackedScene::5178434523958951701::1796422458::0::1::::<><><>0<>0<><>::uid://b6pl40an1y51b::::res://main.gd<>uid://dv1vvflbpg88x::::res://player.tscn<>uid://c8u8ktqr8y75d::::res://follow_camera.gd<>res://stamina_bar.tscn<>uid://c4d1aqfsmi8d::::res://orbit_camera.gd<>uid://bepne8qv5tfj8::::res://level_01.tscn<>uid://wrpjsf0h3no4::::res://companion.tscn
+main.tscn::PackedScene::5178434523958951701::1797185348::0::1::::<><><>0<>0<><>::uid://b6pl40an1y51b::::res://main.gd<>uid://dv1vvflbpg88x::::res://player.tscn<>uid://c8u8ktqr8y75d::::res://follow_camera.gd<>res://stamina_bar.tscn<>uid://c4d1aqfsmi8d::::res://orbit_camera.gd<>uid://bepne8qv5tfj8::::res://level_01.tscn<>uid://wrpjsf0h3no4::::res://companion.tscn
 map_fog.gdshader::Shader::4415119479674738101::1796422458::0::1::::<><><>0<>0<><>::
 map_panel.gd::GDScript::1816075012702393663::1796422458::0::1::::<>Control<><>0<>0<><>::
 map_panel.tscn::PackedScene::-1::1796422458::0::1::::<><><>0<>0<><>::res://map_panel.gd<>res://map_view.gd<>res://map_fog.gdshader
@@ -54,7 +54,7 @@ orbit_camera.gd::GDScript::200473248732208805::1796422458::0::1::::<>Camera3D<><
 player.gd::GDScript::127038187679067534::1797098054::0::1::::<>CharacterBody3D<><>0<>0<><>::
 player.tscn::PackedScene::8688214427278990845::1795894400::0::1::::<><><>0<>0<><>::uid://b2skhisyt3u5::::res://player.gd<>res://sword_trail.tscn
 player_stats.gd::GDScript::2354786654936481668::1796422458::0::1::::PlayerStats<>Resource<><>0<>0<><>::
-player_stats.tres::Resource/PlayerStats::2678949010380685772::1796422458::0::1::::<><><>0<>0<><>::uid://8sw8y7gbnhqq::::res://player_stats.gd
+player_stats.tres::Resource/PlayerStats::2678949010380685772::1797187398::0::1::::<><><>0<>0<><>::uid://8sw8y7gbnhqq::::res://player_stats.gd
 README.md::TextFile::-1::1797106644::0::1::::<><><>0<>0<><>::
 resource_drop.gd::GDScript::2234726542701552204::1797104205::0::1::::<>Node3D<><>0<>0<><>::
 resource_drop.tscn::PackedScene::-1::1796422458::0::1::::<><><>0<>0<><>::res://resource_drop.gd
@@ -98,7 +98,7 @@ upgrade_row.tscn::PackedScene::-1::1795710245::0::1::::<><><>0<>0<><>::res://upg
 upgrade_stamina.tres::Resource/UpgradeData::-1::1795710245::0::1::::<><><>0<>0<><>::res://upgrade_data.gd<>res://wood.tres
 water.gd::GDScript::1144791031312936867::1795894400::0::1::::<>StaticBody3D<><>0<>1<><>::
 wood.tres::Resource/ItemData::8995639626130625942::1796422458::0::1::::<><><>0<>0<><>::uid://bt3bmqveglfv::::res://item_data.gd<>uid://bo3sdd7u5ho6a::::res://wood_icon.png
-wood_icon.png::CompressedTexture2D/CompressedTexture2D::3427965542943621870::1796422458::1797098447::1::::<><><>0<>0<>fd1a54ddab5fb98ab106bbb7ffd96215<>res://.godot/imported/wood_icon.png-df90f4a961f83d81391aad9c475942cb.ctex::
+wood_icon.png::CompressedTexture2D/CompressedTexture2D::3427965542943621870::1796422458::1797186195::1::::<><><>0<>0<>fd1a54ddab5fb98ab106bbb7ffd96215<>res://.godot/imported/wood_icon.png-df90f4a961f83d81391aad9c475942cb.ctex::
 ::res://dialogues/::1795710245
 casa_3.txt::TextFile::-1::1795710245::0::1::::<><><>0<>0<><>::
 ::res://grass-hero-proto/::1795894382

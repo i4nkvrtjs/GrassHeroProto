@@ -6,4 +6,4 @@
 script = ExtResource("1_stats")
 max_stamina = 40.0
 attack_reach = 5.0
-attack_damage = 0.5
+attack_damage = 3.0
